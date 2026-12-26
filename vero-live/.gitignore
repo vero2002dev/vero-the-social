@@ -1,0 +1,5 @@
+node_modules/
+.env*
+dist/app-??.js
+dist/account.js
+dist/account.html
