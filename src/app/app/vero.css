@@ -40,3 +40,14 @@
 .vero-discover-tools{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:5%;right:5%;display:flex;align-items:center;gap:8px;z-index:3}
 .vero-intro-label{display:flex;align-items:center;gap:7px;margin-right:auto;background:#18151e90;border:1px solid #ffffff25;border-radius:20px;padding:7px 10px;font-size:12px}
 .vero-discover-tools button{border-radius:50%;width:43px;height:43px;background:#18151e90;border:1px solid #ffffff25;display:grid;place-items:center}
+
+.vero-filter-form{display:grid;gap:16px;margin:12px 0}
+.vero-filter-form legend{font-weight:700;margin-bottom:12px}
+.vero-filter-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vero-filter-options label{position:relative;cursor:pointer}
+.vero-filter-options input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.vero-filter-options span{display:grid;place-items:center;min-height:44px;padding:8px 4px;border-radius:12px;border:1px solid #ffffff25;font-weight:700;font-size:13px;text-align:center}
+.vero-filter-options input:checked+span{background:var(--lime);color:#141414;border-color:var(--lime)}
+.vero-filter-options input:focus-visible+span{outline:2px solid var(--lime);outline-offset:3px}
+.vero-filter-apply{background:var(--lime);color:#141414;padding:13px;border-radius:100px;font-weight:700}
+.vero-panel .vero-filter-note{font-size:13px;line-height:1.55}
