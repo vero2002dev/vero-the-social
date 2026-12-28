@@ -51,3 +51,16 @@
 .vero-filter-options input:focus-visible+span{outline:2px solid var(--lime);outline-offset:3px}
 .vero-filter-apply{background:var(--lime);color:#141414;padding:13px;border-radius:100px;font-weight:700}
 .vero-panel .vero-filter-note{font-size:13px;line-height:1.55}
+
+.vero-filter-page .vero-filter-form{gap:20px}
+.vero-filter-group{display:grid;gap:12px;padding:14px;border:1px solid #ffffff19;border-radius:16px;min-width:0}
+.vero-filter-form .vero-filter-group legend{padding:0 6px;margin:0;font-size:17px}
+.vero-filter-label{display:grid;gap:6px;color:#ddd;font-size:14px;min-width:0}
+.vero-filter-label input,.vero-filter-label select,.vero-filter-search input{width:100%;min-width:0;padding:10px 12px;border:1px solid #ffffff26;border-radius:10px;background:#111116;color:#fff;min-height:44px}
+.vero-form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vero-filter-search{display:flex;align-items:center;gap:7px}
+.vero-country-list{max-height:210px;overflow:auto;display:grid;gap:4px;padding-right:2px}
+.vero-country-list button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:9px 10px;border-radius:8px;background:#ffffff0b}
+.vero-country-list button[aria-pressed=true]{color:var(--lime);background:#d2ff5416}
+.vero-inline-button{color:var(--lime);font-weight:700;font-size:12px}
+.vero-filter-status{padding:10px;border:1px solid #ffffff25;border-radius:10px}

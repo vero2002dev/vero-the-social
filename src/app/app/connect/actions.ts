@@ -1,29 +1,9 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
 import { connectUser } from '@/lib/supabase/connect-user';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { isUuid } from '@/lib/supabase/identity-verification';
-
-export async function toggleDiscovery(form: FormData) {
-  const { db, user } = await connectUser();
-  const value = form.get('enabled');
-  if (value !== 'yes' && value !== 'no') redirect('/app/connect?result=error');
-  const { error } = await db.from('profiles').update({ vero_discoverable: value === 'yes' }).eq('id', user.id).select('id').single();
-  redirect(error ? '/app/connect?view=filters&result=error' : '/app/connect?view=filters');
-}
-
-export async function saveDiscoverKind(form: FormData) {
-  const { user } = await connectUser();
-  const kind = form.get('kind');
-  if (kind !== 'all' && kind !== 'single' && kind !== 'couple') redirect('/app/connect?view=filters&result=error');
-  (await cookies()).set('vero-discover-kind-' + user.id, kind, {
-    httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/app',
-    maxAge: 60 * 60 * 24 * 365,
-  });
-  redirect('/app/connect');
-}
 
 export async function changeConnection(form: FormData) {
   const { user } = await connectUser();

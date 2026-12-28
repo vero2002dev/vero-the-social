@@ -19,6 +19,19 @@ type ForeignKey<Name extends string, Column extends string, Relation extends str
 export type Database = {
   public: {
     Tables: {
+      vero_discovery_settings: Table<{
+        user_id: string;
+        birth_date: string | null;
+        gender: string | null;
+        country: string | null;
+        city: string | null;
+        want_kind: string;
+        want_gender: string;
+        age_min: number | null;
+        age_max: number | null;
+        region: string;
+        countries: string[];
+      }, 'user_id'>;
       profiles: Table<{
         id: string;
         profile_type: Database['public']['Enums']['profile_type'];
