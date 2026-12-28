@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LiveQueue from '@/components/LiveQueue';
 import { Radio } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
@@ -25,6 +26,8 @@ export default async function LivePage() {
   }
   const people = await rooms();
   return <main className="vero-panel"><Radio color="#d2ff54"/><h1>Live</h1>
+    <LiveQueue/>
+    <h2 className="mb-2">Conversas existentes</h2>
     <p>{people === null ? 'Não foi possível carregar as conversas.' : people.length ? 'Escolhe uma conversa para fazer uma videochamada.' : 'As videochamadas ficam disponíveis quando uma ligação é aceite.'}</p>
     {people?.map(p=><Link className="vero-person" href={p.href} key={p.href}>{p.avatar && <img alt="" src={p.avatar}/>}<strong>{p.name}</strong></Link>)}
     {!people?.length && <Link className="vero-link" href={connected?'/app/connect':'/app/explore'}>Abrir Discover</Link>}

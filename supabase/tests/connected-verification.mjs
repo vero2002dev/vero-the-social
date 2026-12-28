@@ -1,3 +1,4 @@
+import { testLive } from './live-queue.mjs';
 import { testVideo } from './video.mjs';
 import { PGlite } from '@electric-sql/pglite';
 import { readFile, readdir } from 'node:fs/promises';
@@ -133,6 +134,7 @@ assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${leg
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${ra}',true)`), true);
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${rb}',true)`), true);
 assert.equal(await scalar(`SELECT verification_status FROM profiles WHERE id='${a}'`), 'approved');
+await testLive({ db, scalar, role, a, b, outsider: outsider });
 await role('authenticated', a);
 assert.equal(await scalar(`SELECT is_verified('${a}')`), true);
 await assert.rejects(db.exec(`UPDATE profiles SET avatar_url='changed' WHERE id='${a}'`), { code: '42501' });
