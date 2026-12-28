@@ -502,3 +502,9 @@ Verificar:
 ## 📞 Support
 
 Para questões ou bugs, contactar a equipa de desenvolvimento.
+
+## Vídeo na aplicação principal
+
+Depois do login, Live abre as conversas que permitem uma chamada. Discover, Filtros, Matches e Perfil reutilizam a sessão existente. Nos dois modos da base de dados, o perfil pode publicar uma apresentação até 25 MB. O seletor valida a duração de 30 segundos. A reprodução usa um URL privado com validade de dois minutos. As chamadas requerem que os dois participantes tenham a conversa aberta e que o destinatário aceite.
+
+Aplicar a migração de vídeo depois das migrações de verificação e conversas correspondentes ao esquema escolhido. Configurar VERO_STUN_URL, VERO_TURN_URLS (URLs TURN separados por vírgula) e VERO_TURN_SECRET no servidor. O serviço TURN deve aceitar credenciais temporárias por segredo partilhado. Sem estes serviços, o WebRTC depende das rotas diretas disponíveis. Antes de promover a versão, testar a publicação de um vídeo e uma chamada entre duas contas verificadas em Wi-Fi e rede móvel.

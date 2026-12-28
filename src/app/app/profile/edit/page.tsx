@@ -14,7 +14,8 @@ export default function EditProfilePage() {
         bio: '',
         couple_name: '', // Only for couples
         profile_type: 'single',
-        avatar_url: null as string | null
+        avatar_url: null as string | null,
+        avatar_locked: false
     });
 
     const router = useRouter();
@@ -41,7 +42,8 @@ export default function EditProfilePage() {
                     bio: data.bio || '',
                     couple_name: data.couple_name || '',
                     profile_type: data.profile_type || 'single',
-                    avatar_url: data.avatar_url
+                    avatar_url: data.avatar_url,
+                    avatar_locked: data.avatar_locked === true
                 });
             }
             setLoading(false);
@@ -116,13 +118,12 @@ export default function EditProfilePage() {
                             uid={userId}
                             url={formData.avatar_url}
                             onUpload={handleAvatarUpload}
+                            locked={formData.avatar_locked}
                             size={120}
                         />
                     )}
                 </div>
-                {/* NOTE: I passed 'me' as UID which might break folder structure if not careful. 
-                    I should update the component to accept the real ID. 
-                    I'll add userId to state. */}
+                {formData.avatar_locked && <p className="text-center text-sm text-gray-400">Foto de perfil verificada.</p>}
 
                 {/* Fields */}
                 <div className="flex flex-col gap-2">

@@ -62,7 +62,8 @@ export default function ChatsPage() {
 
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-black text-slate-900 dark:text-white pt-12">
-            <h1 className="text-2xl font-bold px-6 mb-6">Messages</h1>
+            <h1 className="text-2xl font-bold px-6 mb-6">Matches</h1>
+            <Link className="vero-link px-6" href="/app/likes">Ver likes</Link>
 
             {/* MATCHES ROW (New Matches) */}
             <div className="px-6 pb-6 border-b border-gray-100 dark:border-white/5">

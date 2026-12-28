@@ -1,5 +1,7 @@
 'use client';
 
+import { Heart, SkipForward, Zap, Bell } from "lucide-react";
+import ProfileVideo from "@/components/ProfileVideo";
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -47,9 +49,7 @@ export default function ExplorePage() {
         if (profiles.length === 0 || currentIndex >= profiles.length) return;
 
         const target = profiles[currentIndex];
-        let action = 'pass';
-        if (direction === 'right') action = 'like';
-        if (direction === 'superlike') action = 'superlike';
+        const action = direction === 'right' ? 'like' : direction === 'superlike' ? 'superlike' : 'pass';
 
         setSwipeDirection(direction as any);
 
@@ -135,7 +135,7 @@ export default function ExplorePage() {
                     </div>
 
                     <p className="text-white text-lg mb-8 text-center max-w-xs font-medium">
-                        You and <span className="text-primary font-bold">{matchModal.display_name}</span> liked each other.
+                        You and <span className="text-primary font-bold">{matchModal.display_name || matchModal.couple_name}</span> liked each other.
                     </p>
 
                     <button
@@ -159,104 +159,20 @@ export default function ExplorePage() {
             )}
 
             {/* Header */}
-            <header className="flex items-center justify-between px-4 pt-12 pb-4 z-20">
-                <button className="flex size-10 items-center justify-center rounded-full bg-surface-accent/50 backdrop-blur-sm text-white hover:bg-surface-accent transition-colors">
-                    <span className="material-symbols-outlined text-xl">tune</span>
-                </button>
-                <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
-                    <h1 className="text-lg font-bold tracking-wide text-white">VERO</h1>
+            <article className="vero-card">
+                {currentProfile.avatar_url && <img className="vero-card-photo" src={currentProfile.avatar_url} alt=""/>}
+                <Link className="absolute right-5 top-5" href="/app/notifications" aria-label="Notificações"><Bell/></Link>
+                <div className="vero-card-copy">
+                    <h1>{currentProfile.couple_name || currentProfile.display_name}</h1>
+                    <p>{currentProfile.bio}</p>
+                    <ProfileVideo key={currentProfile.id} uid={currentProfile.id}/>
                 </div>
-                <Link href="/app/notifications">
-                    <button className="relative flex size-10 items-center justify-center rounded-full bg-surface-accent/50 backdrop-blur-sm text-white hover:bg-surface-accent transition-colors">
-                        <span className="material-symbols-outlined text-xl">notifications</span>
-                        {/* Dot for unread? We'd need to fetch count, skip for now */}
-                    </button>
-                </Link>
-            </header>
-
-            {/* Main Content (Swipe Card) */}
-            <main className="flex-1 relative flex flex-col justify-center px-4 pb-24 pt-2 w-full overflow-hidden">
-                <div
-                    className={`relative w-full h-full flex flex-col rounded-xl overflow-hidden shadow-2xl bg-surface-dark group transition-transform duration-300 ease-out ${swipeDirection === 'left' ? '-translate-x-[150%] rotate-[-10deg]' : swipeDirection === 'right' ? 'translate-x-[150%] rotate-[10deg]' : ''}`}
-                >
-
-                    {/* Background Image */}
-                    <div className="absolute inset-0 w-full h-full bg-gray-800">
-                        {currentProfile.avatar_url ? (
-                            <div
-                                className="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                                style={{ backgroundImage: `url('${currentProfile.avatar_url}')` }}
-                            ></div>
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-neutral-800">
-                                <span className="material-symbols-outlined text-white/20 text-6xl">person</span>
-                            </div>
-                        )}
-
-                        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/90"></div>
-                        <div className="absolute inset-0 bg-gradient-to-t from-background-dark/95 via-background-dark/40 to-transparent opacity-80"></div>
-                    </div>
-
-                    {/* Card Content Overlay */}
-                    <div className="relative z-10 flex h-full flex-col justify-end p-6 select-none">
-
-                        {/* Tags (Optional - hardcoded style for now) */}
-                        <div className="flex flex-wrap gap-2 mb-3">
-                            {currentProfile.profile_type === 'couple' && (
-                                <div className="flex items-center gap-1.5 rounded-full bg-primary/20 border border-primary/30 px-3 py-1.5 backdrop-blur-md">
-                                    <span className="material-symbols-outlined text-primary text-[16px]">group</span>
-                                    <span className="text-xs font-bold text-primary uppercase tracking-wider">Couple</span>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Profile Info */}
-                        <div className="mb-4">
-                            <div className="flex items-end gap-2 mb-1">
-                                <h2 className="text-3xl font-bold text-white leading-tight">
-                                    {currentProfile.profile_type === 'couple' ? currentProfile.couple_name : currentProfile.display_name}
-                                    {/* Age could be calculated from birthdate if added later */}
-                                </h2>
-                                {currentProfile.verification_status === 'verified' && (
-                                    <span className="material-symbols-outlined text-primary mb-1.5" style={{ fontVariationSettings: "'FILL' 1" }} title="Verified">verified</span>
-                                )}
-                            </div>
-
-                            <p className="text-gray-200 text-base font-medium leading-relaxed line-clamp-3">
-                                {currentProfile.bio || "Sem biografia."}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="absolute bottom-6 left-0 right-0 px-6 flex items-center justify-center gap-6 z-30">
-                    <button
-                        onClick={() => handleSwipe('left')}
-                        className="flex size-16 items-center justify-center rounded-full bg-surface-accent/80 border border-white/10 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 hover:bg-surface-accent hover:text-red-400"
-                    >
-                        <span className="material-symbols-outlined text-3xl">close</span>
-                        <span className="sr-only">Passar</span>
-                    </button>
-
-                    <button
-                        onClick={() => handleSwipe('superlike')}
-                        className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-white shadow-[0_0_20px_rgba(84,155,140,0.4)] transition-transform active:scale-95 hover:bg-[#468275]"
-                    >
-                        {swipeDirection === 'right' ? (
-                            <span className="material-symbols-outlined text-3xl animate-bounce">favorite</span>
-                        ) : (
-                            <span className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>bolt</span>
-                        )}
-                        <span className="text-lg font-bold tracking-wide">CONECTAR</span>
-                    </button>
-
-                    <button className="flex size-12 items-center justify-center rounded-full bg-surface-accent/40 border border-white/5 text-gray-300 backdrop-blur-md transition-transform active:scale-95 hover:text-primary">
-                        <span className="material-symbols-outlined text-2xl">bookmark</span>
-                    </button>
-                </div>
-            </main>
+                <aside className="vero-card-actions">
+                    <button onClick={()=>handleSwipe('right')}><Heart fill="currentColor" className="like"/>Like</button>
+                    <button onClick={()=>handleSwipe('superlike')}><Zap/>Conectar</button>
+                    <button onClick={()=>handleSwipe('left')}><SkipForward className="skip"/>Passar</button>
+                </aside>
+            </article>
         </>
     );
 }

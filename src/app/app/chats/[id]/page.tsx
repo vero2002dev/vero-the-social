@@ -1,11 +1,12 @@
 'use client';
 
+import VideoCall from "@/components/VideoCall";
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export default function ChatRoomPage() {
-    const { id } = useParams(); // Connection ID
+    const { id } = useParams<{ id: string }>();
     const [messages, setMessages] = useState<any[]>([]);
     const [newMessage, setNewMessage] = useState("");
     const [otherPerson, setOtherPerson] = useState<any>(null);
@@ -40,7 +41,7 @@ export default function ChatRoomPage() {
             // Fetch duplicate column id to be safe
             const { data: memberData } = await supabase
                 .from('connection_members')
-                .select('profile:profiles(id, display_name, avatar_url, profile_type)')
+                .select('profile:profiles(id, display_name, couple_name, avatar_url, profile_type)')
                 .eq('connection_id', id)
                 .neq('profile_id', user.id)
                 .single();
@@ -163,7 +164,7 @@ export default function ChatRoomPage() {
                 </div>
 
                 <div className="flex-1">
-                    <h2 className="text-base font-bold">{otherPerson?.display_name || "Chat"}</h2>
+                    <h2 className="text-base font-bold">{otherPerson?.display_name || otherPerson?.couple_name || "Chat"}</h2>
                     <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                         <span className="text-xs text-green-500 font-medium">Online now</span>
@@ -202,6 +203,7 @@ export default function ChatRoomPage() {
                 </div>
             </div>
 
+            <VideoCall room={id} />
             {/* MESSAGES */}
             <div className="flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-3">
 

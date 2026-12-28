@@ -30,9 +30,13 @@ export default function DiscoverySettingsPage() {
                 .eq('id', user.id)
                 .single();
 
-            if (data?.preferences) {
-                // Merge defaults with saved data
-                setPreferences(prev => ({ ...prev, ...data.preferences }));
+            const saved = data?.preferences;
+            if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+                setPreferences(prev => ({
+                    show_singles: typeof saved.show_singles === 'boolean' ? saved.show_singles : prev.show_singles,
+                    show_couples: typeof saved.show_couples === 'boolean' ? saved.show_couples : prev.show_couples,
+                    max_distance: typeof saved.max_distance === 'number' ? saved.max_distance : prev.max_distance,
+                }));
             }
             setLoading(false);
         };

@@ -1,0 +1,32 @@
+import Link from 'next/link';
+import { Radio } from 'lucide-react';
+import { createClient } from '@/lib/supabase/server';
+import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
+import { redirect } from 'next/navigation';
+
+export default async function LivePage() {
+  const db = await createClient();
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) redirect('/auth/login');
+  const connected = usesConnectedSchema();
+  async function rooms() {
+    if (connected) {
+      const {data,error} = await db.rpc('vero_connections');
+      if (error) return null;
+      return data.filter(p => p.room_id).map(p => ({href:'/app/connect/'+p.room_id, name:p.name, avatar:p.avatar}));
+    }
+    const mine = await db.from('connection_members').select('connection_id').eq('profile_id',user!.id);
+    if (mine.error) return null;
+    if (!mine.data.length) return [];
+    const peers = await db.from('connection_members').select('connection_id,profile:profiles(display_name,couple_name,avatar_url)')
+      .in('connection_id',mine.data.map(m=>m.connection_id)).neq('profile_id',user!.id);
+    if (peers.error) return null;
+    return peers.data.map(p=>({href:'/app/chats/'+p.connection_id, name:p.profile?.couple_name || p.profile?.display_name || 'Perfil VERO', avatar:p.profile?.avatar_url}));
+  }
+  const people = await rooms();
+  return <main className="vero-panel"><Radio color="#d2ff54"/><h1>Live</h1>
+    <p>{people === null ? 'Não foi possível carregar as conversas.' : people.length ? 'Escolhe uma conversa para fazer uma videochamada.' : 'As videochamadas ficam disponíveis quando uma ligação é aceite.'}</p>
+    {people?.map(p=><Link className="vero-person" href={p.href} key={p.href}>{p.avatar && <img alt="" src={p.avatar}/>}<strong>{p.name}</strong></Link>)}
+    {!people?.length && <Link className="vero-link" href={connected?'/app/connect':'/app/explore'}>Abrir Discover</Link>}
+  </main>;
+}

@@ -28,7 +28,7 @@ export default function LoginPage() {
             if (error) {
                 setError("Email ou palavra-passe incorretos.");
             } else {
-                router.push("/app/explore");
+                router.push("/app/live");
                 router.refresh();
             }
         } catch (err) {

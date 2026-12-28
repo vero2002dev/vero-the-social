@@ -1,16 +1,8 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
 export default async function AdminReportsPage() {
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: { getAll() { return cookieStore.getAll() }, setAll() { } },
-        }
-    );
+    const supabase = await createClient();
 
     // Fetch Reports with Reporter and Reported Profile details
     const { data: reports } = await supabase

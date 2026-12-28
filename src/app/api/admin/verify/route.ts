@@ -1,65 +1,48 @@
-import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
+import { evidenceBucket, evidencePath, isSameOrigin, isUuid } from '@/lib/supabase/identity-verification';
 
 export async function POST(request: Request) {
-    const supabase = await createClient();
+  if (!isSameOrigin(request)) return new Response(null, { status: 403 });
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return new Response(null, { status: 401 });
+  const { data: isAdmin } = await supabase.rpc('is_admin');
+  if (!isAdmin) return new Response(null, { status: 403 });
 
-    // 1. Check Admin
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const form = await request.formData();
+  const id = form.get('id');
+  const action = form.get('action');
+  if (!isUuid(id) || (action !== 'approve' && action !== 'reject')) {
+    return new Response(null, { status: 400 });
+  }
+  if (action === 'approve' && form.get('confirmed') !== 'yes') {
+    return new Response(null, { status: 400 });
+  }
 
-    const { data: isAdmin } = await supabase.rpc('is_admin');
-    if (!isAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  const service = createServiceClient();
+  const { data, error } = await service.rpc('review_identity_verification', {
+    p_reviewer: user.id, p_request: id, p_approve: action === 'approve',
+  });
+  if (error) return new Response(null, { status: 500 });
 
-    // 2. Parse Body
-    const formData = await request.formData();
-    const id = formData.get('id') as string;
-    const target_user_id = formData.get('user_id') as string;
-    const action = formData.get('action') as string;
+  const { data: review, error: readError } = await service.from('verification_requests')
+    .select('user_id, status, profile_photo_path').eq('id', id).maybeSingle();
+  if (readError) return new Response(null, { status: 500 });
+  const expectedStatus = action === 'approve' ? 'approved' : 'rejected';
+  if (!data && review?.status !== expectedStatus) return new Response(null, { status: 409 });
 
-    if (!id || !target_user_id || !action) {
-        return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+  if (review?.profile_photo_path) {
+    const paths = [evidencePath(review.user_id, id, 'selfie'), evidencePath(review.user_id, id, 'proof')];
+    if (expectedStatus === 'rejected') paths.push(evidencePath(review.user_id, id, 'profile'));
+    const { error: cleanupFailed } = await service.storage.from(evidenceBucket).remove(paths);
+    if (cleanupFailed) {
+      const url = new URL('/admin/verify', request.url);
+      url.searchParams.set('cleanup', id);
+      url.searchParams.set('action', action);
+      return NextResponse.redirect(url, 303);
     }
+  }
 
-    try {
-        if (action === 'approve') {
-            // Transaction-like updates
-
-            // A. Mark Request Approved
-            const { error: e1 } = await supabase
-                .from('verification_requests')
-                .update({ status: 'approved', reviewed_at: new Date().toISOString(), reviewed_by: user.id })
-                .eq('id', id);
-            if (e1) throw e1;
-
-            // B. Update Profile to Verified
-            const { error: e2 } = await supabase
-                .from('profiles')
-                .update({ verification_status: 'verified', verified_at: new Date().toISOString() })
-                .eq('id', target_user_id);
-            if (e2) throw e2;
-
-        } else if (action === 'reject') {
-            // A. Mark Request Rejected
-            const { error } = await supabase
-                .from('verification_requests')
-                .update({ status: 'rejected', reviewed_at: new Date().toISOString(), reviewed_by: user.id })
-                .eq('id', id);
-            if (error) throw error;
-
-            // B. Optionally mark profile as rejected?
-            const { error: e2 } = await supabase
-                .from('profiles')
-                .update({ verification_status: 'rejected' })
-                .eq('id', target_user_id);
-            if (e2) throw e2;
-        }
-
-        // Redirect back to admin page
-        return NextResponse.redirect(new URL('/admin/verify', request.url), 303);
-
-    } catch (error) {
-        console.error('Error processing verification:', error);
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
-    }
+  return NextResponse.redirect(new URL('/admin/verify', request.url), 303);
 }

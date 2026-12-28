@@ -1,5 +1,6 @@
 'use client';
 
+import ProfileVideo from "@/components/ProfileVideo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -99,6 +100,7 @@ export default function ProfilePage() {
                 <AvatarUpload
                     uid={profile?.id}
                     url={profile?.avatar_url}
+                    locked={profile.avatar_locked === true}
                     onUpload={updateProfileAvatar}
                     size={130}
                 />
@@ -138,7 +140,8 @@ export default function ProfilePage() {
                     </div>
                 </div>
 
-                {profile?.id && <GalleryUpload uid={profile.id} />}
+                {profile?.id && <ProfileVideo uid={profile.id} edit />}
+      {profile?.id && <GalleryUpload uid={profile.id} />}
 
                 <div className="mt-8 w-full">
                     <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Settings</h3>

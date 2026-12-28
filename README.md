@@ -44,7 +44,7 @@ vero/
 
 ### 1. Prerequisites
 
-- Node.js 18+
+- Node.js 20+
 - npm 9+
 - Supabase account ([app.supabase.com](https://app.supabase.com))
 
@@ -241,3 +241,34 @@ This is a private project. Contact the team for contribution guidelines.
 ## 📄 License
 
 Proprietary. All rights reserved.
+
+## Verificação manual de identidade e maioridade
+
+Testes locais do acesso à base de dados e do percurso até à conversa:
+
+```bash
+npm ci
+npm run test:verification
+npm run type-check
+```
+
+O teste usa PostgreSQL embebido e dados fictícios. Simula as tabelas de Auth e Storage do Supabase. O teste não envia emails nem ficheiros.
+
+Esta migração destina-se ao esquema deste repositório, que usa a tabela `connection_members` e a coluna `messages.connection_id`. O Supabase VERO atualmente ligado usa `messages.conversation_id` e outro formato de pedidos de verificação. Para ligar esta app a esse projeto, adapta a integração ao esquema existente primeiro.
+
+Para validar em staging, confirma primeiro o histórico de migrações no projeto Supabase de teste. Há duas migrações históricas com a versão `20240201100000`. Confirma que ambas as alterações existem na base antes de aplicar `20261227090000_manual_identity_verification.sql`. Essa migração exige uma revisão manual nova para perfis sem `identity_verified_at`, incluindo perfis anteriormente marcados como verificados por serem administradores.
+
+Configura a chave de serviço no servidor e define `VERO_ENABLE_VERIFICATION_UPLOADS=true` e `VERO_VERIFICATION_PRIVACY_NOTICE_URL` com um URL HTTPS. Enquanto os termos e o aviso de privacidade estiverem em preparação, usa apenas ficheiros fictícios. Define o prazo e o procedimento de eliminação de provas pendentes ou órfãs antes de recolher documentos reais. A decisão tenta remover a selfie e a prova de idade. Em caso de rejeição remove também a foto de perfil. Em caso de falha, o painel apresenta a ação para repetir a eliminação.
+
+Cria duas contas e uma conta de administração em staging. Confirma o email das contas, submete provas fictícias, revê os pedidos no painel e valida a passagem pelo match mútuo, mensagem, denúncia e bloqueio. Uma selfie estática requer revisão humana e não comprova presença em tempo real.
+
+### Teste com o esquema do Supabase ligado ao VERO
+
+Este esquema guarda a aprovação como `approved`, usa conversas com identificadores numéricos e calcula `matches.user_min` e `matches.user_max` automaticamente. A app tem um modo separado para testar este percurso sem trocar de esquema no ambiente padrão.
+
+1. Prepara uma cópia isolada do esquema ligado, sem dados de clientes. Aplica em ordem apenas os ficheiros em `supabase/connected/migrations/`. A pasta `supabase/migrations/` é para o esquema original deste repositório.
+2. Aponta a app para a cópia isolada e define `VERO_DATABASE_SCHEMA=connected`. Configura a submissão e o aviso de privacidade como descrito acima. Mantém desligada a recolha de documentos reais durante os testes.
+3. Usa duas contas fictícias e um moderador. Cada conta submete provas, aguarda a aprovação e escolhe **Mostrar perfil**. Uma envia um pedido e a outra aceita. Envia uma mensagem, volta a carregar a conversa e testa denúncia e bloqueio. Um perfil de casal continua a ocupar um lugar na conversa.
+4. Confirma o resultado com `npm run test:verification:connected`. Este teste copia as colunas, restrições e regras necessárias num PostgreSQL local. O teste não substitui a validação de Auth, Storage e URLs públicas em staging.
+
+A adaptação deixa o estado de aprovações anteriores intacto enquanto um novo pedido é revisto. Usa os mesmos pedidos, perfis, matches e conversas, mas limita a nova página de ligações aos pedidos criados por este percurso. O piloto suporta mensagens de texto com atualização manual. Feed, funcionalidades Premium, notificações e conversas de grupo ficam fora deste percurso.

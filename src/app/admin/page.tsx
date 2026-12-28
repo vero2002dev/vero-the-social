@@ -1,21 +1,7 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminPage() {
-    const cookieStore = cookies();
-
-    // We duplicate client init here to fetch stats server-side
-    // Ideally we'd extract this, but for speed:
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: {
-                getAll() { return cookieStore.getAll() },
-                setAll() { }
-            },
-        }
-    );
+    const supabase = await createClient();
 
     // Fetch Stats
     // Note: count(*) is faster but slightly harder with Supabase JS sometimes without head:true
