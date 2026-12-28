@@ -1,9 +1,9 @@
 'use client';
 
 import { Heart, SkipForward, Zap, Bell } from "lucide-react";
-import ProfileVideo from "@/components/ProfileVideo";
+import DiscoverMedia from "@/components/DiscoverMedia";
 import { createClient } from "@/lib/supabase/client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 // Mock fallbacks for visuals until DB is populated
@@ -15,6 +15,7 @@ const MOCK_PROFILE = {
 };
 
 export default function ExplorePage() {
+    const verticalStart = useRef<number|null>(null);
     const [profiles, setProfiles] = useState<any[]>([]);
     const [matchModal, setMatchModal] = useState<any>(null); // { profile: ... }
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -159,13 +160,15 @@ export default function ExplorePage() {
             )}
 
             {/* Header */}
-            <article className="vero-card">
-                {currentProfile.avatar_url && <img className="vero-card-photo" src={currentProfile.avatar_url} alt=""/>}
-                <Link className="absolute right-5 top-5" href="/app/notifications" aria-label="Notificações"><Bell/></Link>
+            <article className="vero-card vero-vertical-deck"
+                onTouchStart={e=>{verticalStart.current=(e.target as HTMLElement).closest('button,a,input')?null:e.touches[0].clientY;}}
+                onTouchEnd={e=>{if(verticalStart.current===null)return;const dy=e.changedTouches[0].clientY-verticalStart.current;verticalStart.current=null;if(dy < -55)void handleSwipe('left');}}
+                onTouchCancel={()=>{verticalStart.current=null;}}>
+                <DiscoverMedia key={currentProfile.id} uid={currentProfile.id} avatar={currentProfile.avatar_url}/>
+                <Link className="absolute right-5 top-20" href="/app/notifications" aria-label="Notificações"><Bell/></Link>
                 <div className="vero-card-copy">
                     <h1>{currentProfile.couple_name || currentProfile.display_name}</h1>
                     <p>{currentProfile.bio}</p>
-                    <ProfileVideo key={currentProfile.id} uid={currentProfile.id}/>
                 </div>
                 <aside className="vero-card-actions">
                     <button onClick={()=>handleSwipe('right')}><Heart fill="currentColor" className="like"/>Like</button>

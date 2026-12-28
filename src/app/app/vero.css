@@ -35,3 +35,8 @@
 .vero-screen{--primary:76 100% 66%}
 .vero-screen .text-primary{color:var(--lime)}
 .vero-screen .bg-primary{background:var(--lime);color:#141414}
+.vero-vertical-deck{touch-action:pan-x}
+.vero-intro-video{object-fit:cover}
+.vero-discover-tools{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:5%;right:5%;display:flex;align-items:center;gap:8px;z-index:3}
+.vero-intro-label{display:flex;align-items:center;gap:7px;margin-right:auto;background:#18151e90;border:1px solid #ffffff25;border-radius:20px;padding:7px 10px;font-size:12px}
+.vero-discover-tools button{border-radius:50%;width:43px;height:43px;background:#18151e90;border:1px solid #ffffff25;display:grid;place-items:center}

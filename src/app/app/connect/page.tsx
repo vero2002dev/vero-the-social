@@ -1,3 +1,4 @@
+import DiscoverMedia from '@/components/DiscoverMedia';
 import DiscoverDeck from '@/components/DiscoverDeck';
 import ProfileVideo from "@/components/ProfileVideo";
 import { connectUser } from '@/lib/supabase/connect-user';
@@ -31,8 +32,8 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
           <input type="hidden" name="target" value={p.person_id}/><button name="action" value="accept">Aceitar</button><button name="action" value="reject">Recusar</button></form>}
     </article>)}</main>;
   return <>{notice}<DiscoverDeck>{people.filter(p=>!p.match_status).map(p=><div key={p.person_id}>
-    {p.avatar && <img className="vero-card-photo" alt="" src={p.avatar}/>}
+    <DiscoverMedia uid={p.person_id} avatar={p.avatar}/>
     <div className="vero-card-copy"><h2>{p.name}</h2><p>{p.profile_kind==='couple'?'Casal':'Individual'}</p>
-      <ProfileVideo uid={p.person_id}/><form action={changeConnection}><input type="hidden" name="target" value={p.person_id}/>
+      <form action={changeConnection}><input type="hidden" name="target" value={p.person_id}/>
       <button className="vero-link" name="action" value="request">Pedir ligação</button></form></div></div>)}</DiscoverDeck></>;
 }

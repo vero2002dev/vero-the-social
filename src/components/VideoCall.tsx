@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import LiveChemistry from './LiveChemistry';
 import { createClient } from '@/lib/supabase/client';
 
 type Phase = 'idle' | 'incoming' | 'preparing' | 'ringing' | 'connecting' | 'live';
@@ -139,6 +140,7 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
       <video ref={remote} autoPlay playsInline controls className="remote" />
       <video ref={local} autoPlay playsInline muted className="self" />
     </div>
+    {room.startsWith('live:') && phase==='live' && <LiveChemistry room={room}/>}
     {safetyControls}
     <p role="status">{message || ({ preparing:'A preparar a câmara…', ringing:'A chamar…', connecting:'A ligar…', live:'Em chamada' } as Partial<Record<Phase,string>>)[phase]}</p>
   </section>;
