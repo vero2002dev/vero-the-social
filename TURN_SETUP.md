@@ -7,11 +7,9 @@
 
 1. In the account owner's Cloudflare Dashboard, select Realtime > TURN Server, create a **staging** TURN key, and save the key ID and secret directly in the hosting dashboard. Do not send the secret through chat, Git, screenshots, or frontend variables.
 2. On the existing VERO staging deployment, set server-side runtime environment variables:
-   - `VERO_TURN_PROVIDER=cloudflare`
-   - `VERO_CF_TURN_KEY_ID`
-   - `VERO_CF_TURN_KEY_SECRET`
-   - `VERO_DATABASE_SCHEMA=connected` (for the existing staging schema)
-   - `NEXT_PUBLIC_VERO_VIDEO_DIAGNOSTICS=true` (staging only, requires rebuild)
+   - `VERO_STAGING_CF_TURN_KEY_ID`
+   - `VERO_STAGING_CF_TURN_KEY_SECRET`
+   - The staging build automatically selects the connected schema, relay provider and diagnostics. See [NETLIFY_STAGING.md](NETLIFY_STAGING.md).
 3. Apply the TURN access migration and deploy the reviewed branch to staging, not production. Use staging Supabase URL/key and never expose the service-role key.
 4. Sign in with two verified test accounts. Join Live, accept both invitations, then start/accept video.
 5. Confirm both users see `ICE: relay → relay` and both audio/video streams. Repeat Wi-Fi vs cellular, then independent Wi-Fi networks. Test TCP/TLS 443 access on restrictive networks, denied camera permissions, reconnect, leaving, reporting and blocking.

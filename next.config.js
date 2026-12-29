@@ -26,6 +26,13 @@ const nextConfig = {
     ],
   },
 
+  // Prevent indexing the isolated test deployment (not an access-control mechanism).
+  async headers() {
+    return process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === 'staging'
+      ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+      : [];
+  },
+
   // Netlify optimization
   output: 'standalone',
 
@@ -40,7 +47,9 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_VERO_DEPLOY_CHANNEL: process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL || "local",
   },
 };
 
 module.exports = nextConfig;
+

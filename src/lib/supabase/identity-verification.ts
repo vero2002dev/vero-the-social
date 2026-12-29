@@ -38,8 +38,10 @@ export function evidenceResponse(file: Blob) {
 }
 
 export function verificationNoticeUrl() {
-  const url = process.env.VERO_VERIFICATION_PRIVACY_NOTICE_URL;
-  if (process.env.VERO_ENABLE_VERIFICATION_UPLOADS !== 'true' || !url) return null;
+  const staging = process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === 'staging';
+  const url = staging ? process.env.VERO_STAGING_VERIFICATION_PRIVACY_NOTICE_URL : process.env.VERO_VERIFICATION_PRIVACY_NOTICE_URL;
+  const enabled = staging ? process.env.VERO_STAGING_ENABLE_VERIFICATION_UPLOADS : process.env.VERO_ENABLE_VERIFICATION_UPLOADS;
+  if (enabled !== 'true' || !url) return null;
   try {
     return new URL(url).protocol === 'https:' ? url : null;
   } catch {

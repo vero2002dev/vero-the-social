@@ -32,9 +32,14 @@ export async function createClient() {
 
 // Service role client (admin operations)
 export function createServiceClient() {
+  const staging = process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === 'staging';
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const key = staging ? process.env.VERO_STAGING_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (staging && url !== 'https://niyratbbfustnustjaqn.supabase.co') throw new Error('Unexpected staging database');
+  if (!key) throw new Error('Server database key is not configured');
   return createSupabaseClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    url,
+    key,
     {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
     }

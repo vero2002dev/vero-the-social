@@ -48,3 +48,5 @@ Device A: iPhone Safari. Device B: Android Chrome or another independent phone/b
 - Owner explicitly approves the launch and commercial activation; no live payment or production data migration merely as a test.
 
 See [TURN_SETUP.md](TURN_SETUP.md) for staging server activation and physical-device procedures.
+
+For the existing Netlify project's preview environment, see [NETLIFY_STAGING.md](NETLIFY_STAGING.md).
