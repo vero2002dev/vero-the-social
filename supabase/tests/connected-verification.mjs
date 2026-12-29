@@ -1,3 +1,4 @@
+import { testSecurity } from './security-hardening.mjs';
 import { testPremium } from './premium.mjs';
 import { testDiscoveryFilters } from './discovery-filters.mjs';
 import { testChemistry } from './live-chemistry.mjs';
@@ -137,6 +138,7 @@ assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${leg
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${ra}',true)`), true);
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${rb}',true)`), true);
 assert.equal(await scalar(`SELECT verification_status FROM profiles WHERE id='${a}'`), 'approved');
+await testSecurity({ db, scalar, role, a, b, outsider: outsider, connected: true });
 await testPremium({ db, scalar, role, a, b, outsider: outsider });
 await testDiscoveryFilters({ db, scalar, role, a, b, outsider: outsider, connected: true });
 await testLive({ db, scalar, role, a, b, outsider: outsider });
@@ -160,6 +162,10 @@ assert.equal(await scalar('SELECT user_max FROM matches'), b);
 await role('authenticated', outsider);
 assert.equal(await scalar(`SELECT vero_room(${room})`), null);
 assert.equal(await scalar(`SELECT vero_room_participant(${room}, '${a}')`), null);
+assert.equal(await scalar(`SELECT _can_access_conversation(${room}, '${a}')`), false);
+await role('authenticated',a);
+assert.equal(await scalar(`SELECT _can_access_conversation(${room}, '${a}')`), true);
+assert.equal(await scalar(`SELECT _can_access_conversation(${room}, '${b}')`), false);
 await testVideo({ db, scalar, role, a, b, outsider: outsider, room: room });
 await role('service_role');
 assert.equal(await scalar(`SELECT vero_room_action('${b}',${room},'send','Olá')`), true);

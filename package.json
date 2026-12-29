@@ -10,7 +10,8 @@
     "type-check": "tsc --noEmit",
     "supabase:generate-types": "supabase gen types typescript --local > src/types/database.types.ts",
     "test:verification": "node supabase/tests/identity-verification.mjs",
-    "test:verification:connected": "node supabase/tests/connected-verification.mjs"
+    "test:verification:connected": "node supabase/tests/connected-verification.mjs",
+    "test:regression": "npm run test:verification && npm run test:verification:connected && npm run type-check"
   },
   "dependencies": {
     "@supabase/ssr": "0.8.0",

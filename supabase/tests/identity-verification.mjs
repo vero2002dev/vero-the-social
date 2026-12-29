@@ -1,3 +1,4 @@
+import { testSecurity } from './security-hardening.mjs';
 import { testPremium } from './premium.mjs';
 import { testDiscoveryFilters } from './discovery-filters.mjs';
 import { testChemistry } from './live-chemistry.mjs';
@@ -73,6 +74,7 @@ await db.exec(`SELECT submit_identity_verification('${b}','${rb}','couple','Bea 
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${ra}',true)`), true);
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${rb}',true)`), true);
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${rb}',false)`), false);
+await testSecurity({ db, scalar, role, a, b, outsider: admin, connected: false });
 await testPremium({ db, scalar, role, a, b, outsider: admin });
 await testDiscoveryFilters({ db, scalar, role, a, b, outsider: admin, connected: false });
 await testLive({ db, scalar, role, a, b, outsider: admin });
