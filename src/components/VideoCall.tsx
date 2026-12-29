@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/components/LocaleProvider';
+
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import LiveChemistry from './LiveChemistry';
 import { createClient } from '@/lib/supabase/client';
@@ -23,6 +25,7 @@ async function localDescription(pc: RTCPeerConnection, outgoing: boolean) {
 }
 
 export default function VideoCall({ room, allowStart = true, onFinish, safetyControls }: { room: string; allowStart?: boolean; onFinish?: () => void; safetyControls?: ReactNode }) {
+  const t=useT();
   const local = useRef<HTMLVideoElement>(null);
   const remote = useRef<HTMLVideoElement>(null);
   const actions = useRef<{ start(): void; end(): void } | null>(null);
@@ -125,23 +128,23 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
     tracks.forEach(track => { track.enabled = enabled; });
     if (kind === 'audio') setMuted(!enabled); else setCameraOff(!enabled);
   }
-  return <section className={'vero-call shrink-0 rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white ' + (['idle','incoming'].includes(phase) ? '' : 'active')}>
-    {phase === 'incoming' && <p>Videochamada recebida</p>}
-    {phase === 'idle' && !allowStart && <p>À espera da videochamada.</p>}
+  return <section className={'vero-call shrink-0 rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white ' + (['idle','incoming'].includes(phase) ? '' :  'active')}>
+    {phase === 'incoming' && <p>{t("Videochamada recebida")}</p>}
+    {phase === 'idle' && !allowStart && <p>{t("À espera da videochamada.")}</p>}
     {(phase === 'incoming' || (phase === 'idle' && allowStart)) && <button className="underline" onClick={() => actions.current?.start()}>
-      {phase === 'incoming' ? 'Aceitar videochamada' : 'Iniciar videochamada'}</button>}
+      {phase === 'incoming' ? t("Aceitar videochamada") : t("Iniciar videochamada")}</button>}
     {['ringing','connecting','live'].includes(phase) && <div className="relative z-10 flex gap-4">
-      <button onClick={()=>toggle('audio')} aria-pressed={muted}>{muted?'Ligar microfone':'Desligar microfone'}</button>
-      <button onClick={()=>toggle('video')} aria-pressed={cameraOff}>{cameraOff?'Ligar câmara':'Desligar câmara'}</button>
+      <button onClick={()=>toggle('audio')} aria-pressed={muted}>{muted? t("Ligar microfone"): t("Desligar microfone")}</button>
+      <button onClick={()=>toggle('video')} aria-pressed={cameraOff}>{cameraOff? t("Ligar câmara"): t("Desligar câmara")}</button>
     </div>}
     {phase !== 'idle' && <button className="call-end ml-3 underline" onClick={() => { actions.current?.end(); onFinish?.(); }}>
-      {phase === 'incoming' ? 'Recusar' : 'Terminar'}</button>}
+      {phase === 'incoming' ? t("Recusar") : t("Terminar")}</button>}
     <div hidden={phase === 'idle' || phase === 'incoming'} className="streams relative">
       <video ref={remote} autoPlay playsInline controls className="remote" />
       <video ref={local} autoPlay playsInline muted className="self" />
     </div>
     {room.startsWith('live:') && phase==='live' && <LiveChemistry room={room}/>}
     {safetyControls}
-    <p role="status">{message || ({ preparing:'A preparar a câmara…', ringing:'A chamar…', connecting:'A ligar…', live:'Em chamada' } as Partial<Record<Phase,string>>)[phase]}</p>
+    <p role="status">{t(message || ({ preparing: "A preparar a câmara…", ringing: "A chamar…", connecting: "A ligar…", live: "Em chamada" } as Partial<Record<Phase,string>>)[phase] || "")}</p>
   </section>;
 }

@@ -1,10 +1,13 @@
 'use client';
 
+import { useT } from '@/components/LocaleProvider';
+
 import { useEffect, useRef, useState } from 'react';
 import { Film, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 export default function DiscoverMedia({ uid, avatar }: { uid: string; avatar?: string | null }) {
+  const t=useT();
   const db = createClient();
   const video = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState('');
@@ -31,13 +34,13 @@ export default function DiscoverMedia({ uid, avatar }: { uid: string; avatar?: s
         playsInline preload="metadata" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onError={()=>{setSrc('');setPlaying(false);}} />
       <div className="vero-discover-tools">
-        <span className="vero-intro-label"><Film size={16}/> Apresentação</span>
-        <button aria-label={playing?'Pausar vídeo':'Reproduzir vídeo'} onClick={()=>{
+        <span className="vero-intro-label"><Film size={16}/> {t("Apresentação")}</span>
+        <button aria-label={playing? t("Pausar vídeo"): t("Reproduzir vídeo")} onClick={()=>{
           const el=video.current;
           if (!el) return;
           if (el.paused) void el.play().catch(()=>setPlaying(false)); else el.pause();
         }}>{playing?<Pause/>:<Play/>}</button>
-        <button aria-label={muted?'Ligar som':'Desligar som'} onClick={()=>{
+        <button aria-label={muted? t("Ligar som"): t("Desligar som")} onClick={()=>{
           if (video.current) video.current.muted=!muted;
           setMuted(!muted);
         }}>{muted?<VolumeX/>:<Volume2/>}</button>

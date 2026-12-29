@@ -37,14 +37,17 @@ export const metadata: Metadata = {
 };
 
 import PWARegister from '@/components/PWARegister';
+import LocaleProvider from '@/components/LocaleProvider';
+import { getLocale } from '@/lib/i18n/server';
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale=await getLocale();
   return (
-    <html lang="en" className="dark">
+    <html lang={locale} className="dark">
       <head>
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
         <link rel="manifest" href="/manifest.json" />
@@ -53,7 +56,7 @@ export default function RootLayout({
       </head>
       <body className={`${plusJakarta.variable} font-display antialiased`}>
         <PWARegister />
-        {children}
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   );

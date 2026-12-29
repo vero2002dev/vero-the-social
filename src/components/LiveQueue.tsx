@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/components/LocaleProvider';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Radio, ShieldCheck, SkipForward } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -15,6 +17,7 @@ type QueueResult = {
 type Action = 'join' | 'poll' | 'accept' | 'leave' | 'pass' | 'block' | 'report';
 
 export default function LiveQueue() {
+  const t=useT();
   const [session, setSession] = useState<QueueResult | null>(null);
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState('');
@@ -92,35 +95,35 @@ export default function LiveQueue() {
   }, [act, db]);
 
   const safety = <details className="relative z-10 rounded-lg bg-black/70 p-2 text-white">
-    <summary>Bloquear ou denunciar</summary>
-    <button className="vero-link" disabled={working} onClick={()=>act('block')}>Bloquear no Live</button>
-    <label className="block text-sm" htmlFor={session?.state==='ready'?'live-report-active':'live-report'}>Motivo da denúncia</label>
-    <textarea id={session?.state==='ready'?'live-report-active':'live-report'} maxLength={500}
+    <summary>{t("Bloquear ou denunciar")}</summary>
+    <button className="vero-link" disabled={working} onClick={()=>act('block')}>{t("Bloquear no Live")}</button>
+    <label className="block text-sm" htmlFor={session?.state==='ready'? 'live-report-active': 'live-report'}>{t("Motivo da denúncia")}</label>
+    <textarea id={session?.state==='ready'? 'live-report-active': 'live-report'} maxLength={500}
       className="w-full rounded border border-white/25 bg-black p-2" value={reason} onChange={e=>setReason(e.target.value)}/>
-    <button className="vero-link" disabled={working||!reason.trim()} onClick={()=>act('report',reason)}>Denunciar e bloquear</button>
+    <button className="vero-link" disabled={working||!reason.trim()} onClick={()=>act('report',reason)}>{t("Denunciar e bloquear")}</button>
   </details>;
   const active = session && ['waiting', 'offer', 'ready'].includes(session.state);
   return (
     <section className="mb-6 space-y-3 rounded-xl border border-white/10 bg-black/30 p-4">
-      <div className="flex items-center gap-2"><Radio color="#d2ff54"/><h2 className="font-bold">Conhecer alguém em direto</h2></div>
+      <div className="flex items-center gap-2"><Radio color="#d2ff54"/><h2 className="font-bold">{t("Conhecer alguém em direto")}</h2></div>
       {!active && <>
-        <p>Encontra outra pessoa verificada que também esteja disponível para conversar por vídeo.</p>
-        <p className="text-sm"><ShieldCheck size={16} className="inline"/> A câmara só é aberta depois de aceitares.</p>
-        <button disabled={working} className="w-full rounded-full bg-primary p-3 font-bold" onClick={()=>act('join')}>Entrar no Live</button>
+        <p>{t("Encontra outra pessoa verificada que também esteja disponível para conversar por vídeo.")}</p>
+        <p className="text-sm"><ShieldCheck size={16} className="inline"/> {t("A câmara só é aberta depois de aceitares.")}</p>
+        <button disabled={working} className="w-full rounded-full bg-primary p-3 font-bold" onClick={()=>act('join')}>{t("Entrar no Live")}</button>
       </>}
-      {session?.state==='waiting' && <p role="status">À procura de alguém disponível…</p>}
+      {session?.state==='waiting' && <p role="status">{t("À procura de alguém disponível…")}</p>}
       {(session?.state==='offer'||session?.state==='ready') && <>
         <h3 className="text-xl font-bold">{session.name}</h3>
         {session.state==='offer' && <>
-          <p role="status">{session.accepted?'À espera que a outra pessoa aceite…':'Queres conversar por vídeo com esta pessoa?'}</p>
-          {!session.accepted && <button className="rounded-full bg-primary px-4 py-2 font-bold" disabled={working} onClick={()=>act('accept')}>Aceitar convite</button>}
+          <p role="status">{session.accepted? t("À espera que a outra pessoa aceite…"): t("Queres conversar por vídeo com esta pessoa?")}</p>
+          {!session.accepted && <button className="rounded-full bg-primary px-4 py-2 font-bold" disabled={working} onClick={()=>act('accept')}>{t("Aceitar convite")}</button>}
         </>}
         {session.state==='ready' && session.room ? <VideoCall key={session.room} room={session.room}
           allowStart={session.initiator} onFinish={()=>act('leave')} safetyControls={safety}/> : safety}
-        <button className="vero-link" disabled={working} onClick={()=>act('pass')}><SkipForward className="inline" size={18}/> Passar</button>
+        <button className="vero-link" disabled={working} onClick={()=>act('pass')}><SkipForward className="inline" size={18}/> {t("Passar")}</button>
       </>}
-      {active && <button className="underline" disabled={working} onClick={()=>act('leave')}>Sair do Live</button>}
-      {message && <p role="status">{message}</p>}
+      {active && <button className="underline" disabled={working} onClick={()=>act('leave')}>{t("Sair do Live")}</button>}
+      {message && <p role="status">{t(message)}</p>}
     </section>
   );
 }

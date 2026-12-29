@@ -1,5 +1,6 @@
 'use client';
 
+import LanguagePicker from '@/components/LanguagePicker';
 import ProfileVideo from "@/components/ProfileVideo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -140,6 +141,7 @@ export default function ProfilePage() {
                     </div>
                 </div>
 
+                <LanguagePicker/>
                 {profile?.id && <ProfileVideo uid={profile.id} edit />}
       {profile?.id && <GalleryUpload uid={profile.id} />}
 

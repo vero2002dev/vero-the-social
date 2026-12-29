@@ -1,11 +1,15 @@
 'use client';
 
+import LanguagePicker from '@/components/LanguagePicker';
+import { useT } from '@/components/LocaleProvider';
+
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const t=useT();
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -53,11 +57,12 @@ export default function LoginPage() {
                         <div className="w-8 h-1 bg-primary mt-2 rounded-full opacity-80"></div>
                     </div>
 
+                    <div className="w-full"><LanguagePicker/></div>
                     {/* Form Section */}
                     <form onSubmit={handleLogin} className="w-full space-y-5">
                         {error && (
                             <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-500 text-sm text-center">
-                                {error}
+                                {t(error)}
                             </div>
                         )}
                         {/* Email Field */}
@@ -79,13 +84,13 @@ export default function LoginPage() {
 
                         {/* Password Field */}
                         <div className="group relative">
-                            <label className="block text-sm font-medium text-gray-400 mb-1.5 ml-1" htmlFor="password">Password</label>
+                            <label className="block text-sm font-medium text-gray-400 mb-1.5 ml-1" htmlFor="password">{t("Palavra-passe")}</label>
                             <div className="relative flex items-center">
                                 <input
                                     className="block w-full rounded-lg border border-transparent bg-[#121212] py-3.5 px-4 text-white placeholder-gray-600 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 ease-out sm:text-sm sm:leading-6 pr-10"
                                     id="password"
                                     placeholder="••••••••"
-                                    type={showPassword ? "text" : "password"}
+                                    type={showPassword ?  "text" :  "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
@@ -95,7 +100,7 @@ export default function LoginPage() {
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
-                                    <span className="material-symbols-outlined text-[20px]">{showPassword ? 'visibility_off' : 'visibility'}</span>
+                                    <span className="material-symbols-outlined text-[20px]">{showPassword ?  'visibility_off' :  'visibility'}</span>
                                 </button>
                             </div>
                         </div>
@@ -109,16 +114,16 @@ export default function LoginPage() {
                             {loading ? (
                                 <span className="flex items-center gap-2">
                                     <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></span>
-                                    Entrando...
+                                    {t("Entrando...")}
                                 </span>
-                            ) : "Entrar"}
+                            ) : t("Entrar")}
                         </button>
                     </form>
 
                     {/* Forgot Password */}
                     <div className="text-center pt-2">
                         <Link href="#" className="text-xs font-normal text-gray-500 hover:text-gray-300 transition-colors">
-                            Esqueci-me da password
+                            {t("Esqueci-me da password")}
                         </Link>
                     </div>
                 </div>
@@ -126,9 +131,9 @@ export default function LoginPage() {
                 {/* Footer / Create Account */}
                 <div className="w-full p-6 text-center pb-10 z-10">
                     <p className="text-sm text-gray-500">
-                        Não tens conta?
+                        {t("Não tens conta?")}
                         <Link href="/auth/signup" className="font-semibold text-white hover:text-primary hover:underline transition-colors ml-1">
-                            Criar conta
+                            {t("Criar conta")}
                         </Link>
                     </p>
                 </div>
@@ -136,3 +141,4 @@ export default function LoginPage() {
         </div>
     );
 }
+
