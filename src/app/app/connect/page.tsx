@@ -24,7 +24,7 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
     <p role="alert">{t("Não foi possível carregar ou atualizar o perfil.")}</p>;
   if (view === 'profile') return <main className="vero-panel"><h1>{t("O meu perfil")}</h1>{notice}
     <div className="vero-person">{profile.data?.avatar_url && <img alt="" src={profile.data.avatar_url}/>}<h2>{profile.data?.display_name || t("Perfil VERO")}</h2></div>
-    <LanguagePicker/><Link className="vero-link" href="/app/filters">{t("Perfil de descoberta")}</Link><ProfileVideo uid={user.id} edit/><form action={signOutConnect}><button className="vero-link">{t("Sair da conta")}</button></form></main>;
+    <LanguagePicker/><Link className="vero-link" href="/app/premium">VERO Premium</Link><Link className="vero-link" href="/app/filters">{t("Perfil de descoberta")}</Link><ProfileVideo uid={user.id} edit/><form action={signOutConnect}><button className="vero-link">{t("Sair da conta")}</button></form></main>;
   if (view === 'filters') redirect('/app/filters');
   if (view === 'matches') return <main className="vero-panel"><h1>Matches</h1>{notice}
     {!people.some(p=>p.match_status) && <p>{t("Ainda não tens ligações ou pedidos.")}</p>}

@@ -64,3 +64,6 @@
 .vero-country-list button[aria-pressed=true]{color:var(--lime);background:#d2ff5416}
 .vero-inline-button{color:var(--lime);font-weight:700;font-size:12px}
 .vero-filter-status{padding:10px;border:1px solid #ffffff25;border-radius:10px}
+.vero-premium{display:grid;align-content:start;gap:14px}
+.vero-premium h1{margin-bottom:0}
+.vero-premium .vero-premium-plan{border-color:var(--lime);background:#d2ff540c}

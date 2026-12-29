@@ -1,3 +1,4 @@
+import { testPremium } from './premium.mjs';
 import { testDiscoveryFilters } from './discovery-filters.mjs';
 import { testChemistry } from './live-chemistry.mjs';
 import { testLive } from './live-queue.mjs';
@@ -136,6 +137,7 @@ assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${leg
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${ra}',true)`), true);
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${rb}',true)`), true);
 assert.equal(await scalar(`SELECT verification_status FROM profiles WHERE id='${a}'`), 'approved');
+await testPremium({ db, scalar, role, a, b, outsider: outsider });
 await testDiscoveryFilters({ db, scalar, role, a, b, outsider: outsider, connected: true });
 await testLive({ db, scalar, role, a, b, outsider: outsider });
 await testChemistry({ db, scalar, role, a, b, outsider: outsider });

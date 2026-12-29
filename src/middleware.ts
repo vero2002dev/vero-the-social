@@ -64,7 +64,7 @@ export async function middleware(request: NextRequest) {
       const { data: verified } = await supabase.rpc('is_verified', { profile_id: user.id });
       if (!verified) return redirectTo('/verification/required');
     }
-    if (usesConnectedSchema() && pathname !== '/app/live' && pathname !== '/app/filters' && pathname !== '/app/connect' && !pathname.startsWith('/app/connect/')) {
+    if (usesConnectedSchema() && pathname !== '/app/live' && pathname !== '/app/premium' && pathname !== '/app/filters' && pathname !== '/app/connect' && !pathname.startsWith('/app/connect/')) {
       return redirectTo(appHome());
     }
   }

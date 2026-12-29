@@ -142,6 +142,7 @@ export default function ProfilePage() {
                 </div>
 
                 <LanguagePicker/>
+                <Link className="vero-link" href="/app/premium">VERO Premium</Link>
                 {profile?.id && <ProfileVideo uid={profile.id} edit />}
       {profile?.id && <GalleryUpload uid={profile.id} />}
 

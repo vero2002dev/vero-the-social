@@ -13,12 +13,12 @@ export default function VeroNav({ connected }: { connected: boolean }) {
     { label: 'Live', icon:Radio, href: '/app/live', active:path.startsWith('/app/live') },
     { label: 'Discover', icon:Compass, href:connected ?  '/app/connect' :  '/app/explore',
       active:connected ? path === '/app/connect' && view === 'discover' : path === '/app/explore' },
-    { label: t("Filtros"), icon:SlidersHorizontal, href: '/app/filters',
+    { label: "Filtros", icon:SlidersHorizontal, href: '/app/filters',
       active:path === '/app/filters' },
     { label: 'Matches', icon:MessageCircleHeart, href:connected ?  '/app/connect?view=matches' :  '/app/chats',
       active:path.startsWith('/app/chats') || path === '/app/likes' || path.startsWith('/app/connect/') || (path === '/app/connect' && view === 'matches') },
-    { label: t("Perfil"), icon:CircleUserRound, href:connected ?  '/app/connect?view=profile' :  '/app/profile',
-      active:connected ? path === '/app/connect' && view === 'profile' : path.startsWith('/app/profile') && path !== '/app/profile/discovery' },
+    { label: "Perfil", icon:CircleUserRound, href:connected ?  '/app/connect?view=profile' :  '/app/profile',
+      active:path === '/app/premium' || (connected ? path === '/app/connect' && view === 'profile' : path.startsWith('/app/profile') && path !== '/app/profile/discovery') },
   ];
   return <nav className="vero-nav" aria-label={t("Navegação principal")}>
     <Link className="vero-brand" href="/app/live"><img alt="" src="/vero.svg"/>vero</Link>

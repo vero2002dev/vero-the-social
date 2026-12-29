@@ -29,6 +29,7 @@ export default async function LivePage() {
   const people = await rooms();
   return <main className="vero-panel"><Radio color="#d2ff54"/><h1>Live</h1>
     <LiveQueue/>
+    <Link className="vero-link" href="/app/premium">{t("Ver plano e limite diário")}</Link>
     <Link className="vero-link" href="/app/filters">{t("Ajustar filtros do Live")}</Link>
     <h2 className="mb-2">{t("Conversas existentes")}</h2>
     <p>{people === null ? t("Não foi possível carregar as conversas.") : people.length ? t("Escolhe uma conversa para fazer uma videochamada.") : t("As videochamadas ficam disponíveis quando uma ligação é aceite.")}</p>

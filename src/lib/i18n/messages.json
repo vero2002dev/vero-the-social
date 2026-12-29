@@ -813,5 +813,70 @@
     "en": "Refresh radar",
     "es": "Actualizar radar",
     "fr": "Actualiser le radar"
+  },
+  "Atingiste o limite diário de encontros no Live.": {
+    "en": "You’ve reached the daily Live encounter limit.",
+    "es": "Has alcanzado el límite diario de encuentros Live.",
+    "fr": "Tu as atteint la limite quotidienne de rencontres Live."
+  },
+  "Ver plano e limite diário": {
+    "en": "View plan and daily limit",
+    "es": "Ver plan y límite diario",
+    "fr": "Voir le forfait et la limite quotidienne"
+  },
+  "Não foi possível consultar o teu plano.": {
+    "en": "Unable to load your plan.",
+    "es": "No se pudo consultar tu plan.",
+    "fr": "Impossible de consulter ton forfait."
+  },
+  "O teu plano": {
+    "en": "Your plan",
+    "es": "Tu plan",
+    "fr": "Ton forfait"
+  },
+  "Encontros Live disponíveis hoje": {
+    "en": "Live encounters remaining today",
+    "es": "Encuentros Live disponibles hoy",
+    "fr": "Rencontres Live restantes aujourd’hui"
+  },
+  "Renovação do limite": {
+    "en": "Limit resets",
+    "es": "Renovación del límite",
+    "fr": "Réinitialisation de la limite"
+  },
+  "Premium ativo até": {
+    "en": "Premium active until",
+    "es": "Premium activo hasta",
+    "fr": "Premium actif jusqu’au"
+  },
+  "encontros Live por dia": {
+    "en": "Live encounters per day",
+    "es": "encuentros Live al día",
+    "fr": "rencontres Live par jour"
+  },
+  "mês": {
+    "en": "month",
+    "es": "mes",
+    "fr": "mois"
+  },
+  "Preço previsto. Subscrições pagas ainda não estão disponíveis.": {
+    "en": "Proposed price. Paid subscriptions are not available yet.",
+    "es": "Precio previsto. Las suscripciones de pago aún no están disponibles.",
+    "fr": "Prix prévu. Les abonnements payants ne sont pas encore disponibles."
+  },
+  "Incluído em ambos os planos": {
+    "en": "Included in both plans",
+    "es": "Incluido en ambos planes",
+    "fr": "Inclus dans les deux forfaits"
+  },
+  "Verificação, filtros, matches, chat, videochamadas privadas e ferramentas de segurança.": {
+    "en": "Verification, filters, matches, chat, private video calls and safety tools.",
+    "es": "Verificación, filtros, matches, chat, videollamadas privadas y herramientas de seguridad.",
+    "fr": "Vérification, filtres, matches, chat, appels vidéo privés et outils de sécurité."
+  },
+  "Cada novo convite Live conta como um encontro para ambas as pessoas. Procurar, aceitar e conversar em privado não consomem encontros adicionais.": {
+    "en": "Each new Live invitation counts as one encounter for both people. Searching, accepting and private conversations do not consume additional encounters.",
+    "es": "Cada nueva invitación Live cuenta como un encuentro para ambas personas. Buscar, aceptar y conversar en privado no consume encuentros adicionales.",
+    "fr": "Chaque nouvelle invitation Live compte comme une rencontre pour les deux personnes. Rechercher, accepter et discuter en privé ne consomment pas de rencontres supplémentaires."
   }
 }

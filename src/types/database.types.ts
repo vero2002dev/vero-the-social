@@ -180,8 +180,9 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      vero_plan_status: { Args: Record<never, never>; Returns: { plan: "free" | "premium"; limit: number; used: number; remaining: number; active_until: string | null; reset_at: string } };
       vero_live_chemistry: { Args: { p_viewer: string; p_room: string; p_action: string }; Returns: { state: "unavailable" | "available" | "waiting" | "declined" | "match"; room?: string } };
-      vero_live_queue: { Args: { p_ticket: string; p_action: string; p_reason?: string }; Returns: { state: "waiting" | "offer" | "ready" | "ended" | "busy"; room?: string; name?: string; accepted?: boolean; initiator?: boolean } };
+      vero_live_queue: { Args: { p_ticket: string; p_action: string; p_reason?: string }; Returns: { state: "waiting" | "offer" | "ready" | "ended" | "busy" | "limit"; room?: string; name?: string; accepted?: boolean; initiator?: boolean } };
       vero_has_intro: { Args: { p_owner: string }; Returns: boolean };
       vero_video_signal: { Args: { p_room: string; p_action: string; p_token?: string; p_sdp?: string }; Returns: { token: string; outgoing: boolean; offer: string; answer: string | null } | null };
       is_verified: { Args: { profile_id: string }; Returns: boolean };

@@ -6,9 +6,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Radio, ShieldCheck, SkipForward } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import VideoCall from './VideoCall';
+import Link from 'next/link';
 
 type QueueResult = {
-  state: 'waiting' | 'offer' | 'ready' | 'ended' | 'busy';
+  state: 'waiting' | 'offer' | 'ready' | 'ended' | 'busy' | 'limit';
   room?: string;
   name?: string;
   accepted?: boolean;
@@ -50,10 +51,10 @@ export default function LiveQueue() {
       }
       if (error || !data) throw Error();
       setSession(data);
-      if (['busy', 'ended'].includes(data.state)) {
+      if (['busy', 'ended', 'limit'].includes(data.state)) {
         ticket.current = null;
         setReason('');
-        setMessage(data.state === 'busy' ? 'Já tens uma sessão Live aberta noutro separador.' :
+        setMessage(data.state === 'limit' ? 'Atingiste o limite diário de encontros no Live.' : data.state === 'busy' ? 'Já tens uma sessão Live aberta noutro separador.' :
           action === 'poll' ? 'A ligação terminou. Podes procurar outra pessoa.' : '');
       }
     } catch {
@@ -124,6 +125,7 @@ export default function LiveQueue() {
       </>}
       {active && <button className="underline" disabled={working} onClick={()=>act('leave')}>{t("Sair do Live")}</button>}
       {message && <p role="status">{t(message)}</p>}
+      {session?.state==='limit' && <Link className="vero-link" href="/app/premium">{t('Ver plano e limite diário')}</Link>}
     </section>
   );
 }
