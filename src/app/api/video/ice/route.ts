@@ -1,18 +1,24 @@
-import { createHmac } from 'node:crypto';
 import { createClient } from '@/lib/supabase/server';
+import { makeIceConfiguration, validVideoRoom } from '@/lib/video/turn';
 
-export async function GET() {
+export const runtime = 'nodejs';
+const headers = { 'Cache-Control': 'private, no-store' };
+const failure = (status: number) => new Response(null, { status, headers });
+
+export async function POST(request: Request) {
+  const { room } = await request.json().catch(() => ({})) ?? {};
+  if (!validVideoRoom(room)) return failure(400);
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
-  if (!user || !(await db.rpc('is_verified', { profile_id: user.id })).data)
-    return new Response(null, { status: 403 });
-  const urls = process.env.VERO_TURN_URLS?.split(',').map(s => s.trim()).filter(Boolean);
-  const secret = process.env.VERO_TURN_SECRET;
-  const iceServers: RTCIceServer[] = [];
-  if (process.env.VERO_STUN_URL) iceServers.push({ urls: process.env.VERO_STUN_URL });
-  if (urls?.length && secret) {
-    const username = Math.floor(Date.now() / 1000 + 3600) + ':' + user.id;
-    iceServers.push({ urls, username, credential: createHmac('sha1', secret).update(username).digest('base64') });
+  if (!user) return failure(403);
+  const { data, error } = await db.rpc('vero_turn_access', { p_room: room });
+  if (error || data === 'denied') return failure(403);
+  if (data === 'limited') return failure(429);
+  if (data !== 'allowed') return failure(503);
+  try {
+    return Response.json(await makeIceConfiguration(process.env), { headers });
+  } catch {
+    // Never return the provider's raw error, key or token to the browser.
+    return failure(503);
   }
-  return Response.json({ iceServers }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

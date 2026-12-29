@@ -5,10 +5,24 @@ import { useT } from '@/components/LocaleProvider';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import LiveChemistry from './LiveChemistry';
 import { createClient } from '@/lib/supabase/client';
+import { summarizeIceStats } from '@/lib/video/diagnostics';
 
 type Phase = 'idle' | 'incoming' | 'preparing' | 'ringing' | 'connecting' | 'live';
 type Signal = { token: string; outgoing: boolean; offer: string; answer: string | null };
 
+type IceConfig = RTCConfiguration & { expiresAt: number | null };
+async function loadIce(room: string): Promise<IceConfig> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch('/api/video/ice', {
+      method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room }), signal: controller.signal,
+    });
+    if (!response.ok) throw Error(response.status === 503 ? 'relay' : 'ice');
+    return await response.json();
+  } finally { clearTimeout(timeout); }
+}
 async function localDescription(pc: RTCPeerConnection, outgoing: boolean) {
   await pc.setLocalDescription(outgoing ? await pc.createOffer() : await pc.createAnswer());
   if (pc.iceGatheringState !== 'complete') await new Promise<void>((resolve, reject) => {
@@ -21,7 +35,10 @@ async function localDescription(pc: RTCPeerConnection, outgoing: boolean) {
     pc.addEventListener('icegatheringstatechange', changed);
     changed();
   });
-  return pc.localDescription!.sdp;
+  const sdp = pc.localDescription!.sdp;
+  if (pc.getConfiguration().iceTransportPolicy === 'relay' && !/a=candidate:[^\r\n]+ typ relay(?: |\r|\n|$)/.test(sdp))
+    throw Error('relay');
+  return sdp;
 }
 
 export default function VideoCall({ room, allowStart = true, onFinish, safetyControls }: { room: string; allowStart?: boolean; onFinish?: () => void; safetyControls?: ReactNode }) {
@@ -33,6 +50,7 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [message, setMessage] = useState('');
+  const [diagnostics, setDiagnostics] = useState<ReturnType<typeof summarizeIceStats>>(null);
   useEffect(() => {
     const db = createClient();
     let mounted = true;
@@ -44,6 +62,37 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
     let generation = 0;
     let timer: ReturnType<typeof setTimeout>;
     let watchdog: ReturnType<typeof setTimeout> | undefined;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    let statsTimer: ReturnType<typeof setInterval> | undefined;
+    function stopStats() { if (statsTimer !== undefined) clearInterval(statsTimer); statsTimer = undefined; }
+    function startStats(pc: RTCPeerConnection) {
+      if (process.env.NEXT_PUBLIC_VERO_VIDEO_DIAGNOSTICS !== 'true' || statsTimer !== undefined) return;
+      const sample = async () => {
+        try {
+          const report = await pc.getStats();
+          if (mounted && pc === active) setDiagnostics(summarizeIceStats(report));
+        } catch { if (mounted && pc === active) setDiagnostics(null); }
+      };
+      void sample(); statsTimer = setInterval(sample, 5000);
+    }
+    function refreshIce(pc: RTCPeerConnection, expiresAt: number | null) {
+      if (refreshTimer !== undefined) clearTimeout(refreshTimer);
+      if (!expiresAt) return;
+      refreshTimer = setTimeout(async () => {
+        if (pc !== active) return;
+        try {
+          const { expiresAt: nextExpiry, ...config } = await loadIce(room);
+          if (pc !== active) return;
+          pc.setConfiguration(config);
+          refreshIce(pc, nextExpiry);
+        } catch {
+          // A transient failure gets a short retry before expiry.
+          if (pc !== active) return;
+          if (Date.now() + 60000 < expiresAt) refreshTimer = setTimeout(() => refreshIce(pc, expiresAt), 30000);
+          else end('Não foi possível manter a ligação segura.');
+        }
+      }, Math.max(1000, expiresAt - Date.now() - 15*60000));
+    }
     function clearWatchdog() { if (watchdog !== undefined) clearTimeout(watchdog); watchdog = undefined; }
     function watch(pc: RTCPeerConnection, ms: number) {
       clearWatchdog();
@@ -54,6 +103,10 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
     function reset(note = '') {
       generation++;
       clearWatchdog();
+      stopStats();
+      if (mounted) setDiagnostics(null);
+      if (refreshTimer !== undefined) clearTimeout(refreshTimer);
+      refreshTimer = undefined;
       token = undefined; invitation = null; negotiating = false;
       camera?.getTracks().forEach(t => t.stop()); camera = null;
       if (active) { active.onconnectionstatechange = null; active.close(); active = null; }
@@ -77,21 +130,20 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
       token = id;
       setPhase('preparing'); setMessage('');
       try {
-        const response = await fetch('/api/video/ice', { cache: 'no-store' });
-        if (!response.ok) throw Error();
-        const config: RTCConfiguration = await response.json();
+        const { expiresAt, ...config } = await loadIce(room);
         if (generation !== run) return;
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: 'user' } });
         if (generation !== run) { stream.getTracks().forEach(t => t.stop()); return; }
         camera = stream;
         const pc = new RTCPeerConnection(config);
         active = pc;
+        refreshIce(pc, expiresAt);
         if (local.current) local.current.srcObject = stream;
         stream.getTracks().forEach(t => pc.addTrack(t, stream));
         pc.ontrack = e => { if (remote.current) remote.current.srcObject = e.streams[0]; };
         pc.onconnectionstatechange = () => {
           if (pc !== active) return;
-          if (pc.connectionState === 'connected') { clearWatchdog(); setPhase('live'); }
+          if (pc.connectionState === 'connected') { clearWatchdog(); setPhase('live'); startStats(pc); }
           else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') end('A ligação falhou. Tenta novamente.');
           else if (pc.connectionState === 'disconnected') watch(pc, 12000);
         };
@@ -104,8 +156,8 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
         negotiating = false;
         if (pc.connectionState !== 'connected') watch(pc, offer ? 30000 : 60000);
         setPhase(pc.connectionState === 'connected' ? 'live' : offer ? 'connecting' : 'ringing');
-      } catch {
-        if (generation === run) end('Não foi possível iniciar a chamada. Verifica a câmara, o microfone e a ligação.');
+      } catch (error) {
+        if (generation === run) end(error instanceof Error && error.message === 'relay' ? 'O servidor de vídeo seguro está indisponível. Tenta novamente mais tarde.' : 'Não foi possível iniciar a chamada. Verifica a câmara, o microfone e a ligação.');
       }
     }
     async function poll() {
@@ -156,6 +208,9 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
       <video ref={local} autoPlay playsInline muted className="self" />
     </div>
     {room.startsWith('live:') && phase==='live' && <LiveChemistry room={room}/>}
+    {phase==='live' && process.env.NEXT_PUBLIC_VERO_VIDEO_DIAGNOSTICS==='true' && <p className="relative z-10 rounded bg-black/70 p-2 text-xs" data-testid="ice-diagnostics">
+      {diagnostics ? `ICE: ${diagnostics.local} → ${diagnostics.remote}${diagnostics.rttMs === null ? '' : ` · ${diagnostics.rttMs} ms`}` : 'ICE: …'}
+    </p>}
     {safetyControls}
     <p role="status">{t(message || ({ preparing: "A preparar a câmara…", ringing: "A chamar…", connecting: "A ligar…", live: "Em chamada" } as Partial<Record<Phase,string>>)[phase] || "")}</p>
   </section>;

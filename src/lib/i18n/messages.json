@@ -883,5 +883,15 @@
     "en": "Unlimited Live encounters",
     "es": "Encuentros Live ilimitados",
     "fr": "Rencontres Live illimitées"
+  },
+  "O servidor de vídeo seguro está indisponível. Tenta novamente mais tarde.": {
+    "en": "The secure video server is unavailable. Try again later.",
+    "es": "El servidor de vídeo seguro no está disponible. Inténtalo más tarde.",
+    "fr": "Le serveur vidéo sécurisé est indisponible. Réessaie plus tard."
+  },
+  "Não foi possível manter a ligação segura.": {
+    "en": "Unable to maintain the secure connection.",
+    "es": "No se pudo mantener la conexión segura.",
+    "fr": "Impossible de maintenir la connexion sécurisée."
   }
 }

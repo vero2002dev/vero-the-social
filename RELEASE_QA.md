@@ -9,7 +9,7 @@ npm run test:regression
 npm run build
 ```
 
-Use the staging database schema configuration and environment variables for the build. Do not copy production keys into logs, screenshots or the frontend. The regression command checks both supported schema fixtures, verification/permissions, storage privacy, Discover, filters, Live queue, Chemistry, Premium quota and TypeScript. It does not simulate a real camera, microphone, payment or production Supabase network.
+Use the staging database schema configuration and environment variables for the build. Do not copy production keys into logs, screenshots or the frontend. The regression command checks both supported schema fixtures, verification/permissions, storage privacy, Discover, filters, Live queue, Chemistry, Premium quota TURN authorization/credential generation and TypeScript. It does not simulate a real camera, microphone, payment or production Supabase network.
 
 Record exact commit, staging deployment URL, browser/OS versions and results. Every issue gets reproduction steps, expected vs actual, severity, and a retest after the fix.
 
@@ -25,7 +25,7 @@ Device A: iPhone Safari. Device B: Android Chrome or another independent phone/b
 | Filters | Age, gender, country, city, individual/couple and reciprocal Live filters; unknown restricted fields excluded; settings survive reload | Pending |
 | Live | Two separate sessions enter, both accept, reject, skip, expire, reconnect; neither user opens a stranger's camera without consent; no duplicate pairing | Pending |
 | Camera/audio | Both directions of video and audio, mute, camera off/on, rotation, denied permissions, background/foreground, poor network, disconnection and recovery | Pending |
-| Cross-network | One phone on Wi-Fi, one on cellular; repeat on two different Wi-Fi networks. Confirm TURN relay candidate can be selected in a restrictive network; no secret in client payload | Pending |
+| Cross-network | One phone on Wi-Fi, one on cellular; repeat on two different Wi-Fi networks. Confirm the staging ICE diagnostic displays relay → relay on both devices, including a restrictive network; no secret in client payload | Pending |
 | Safety | Block/report during waiting, offer and active call; camera stops locally immediately; other peer disconnects; blocked users cannot rematch, message or access protected media | Pending |
 | Consent | Private call only in eligible conversation; reject/end at any moment. Any future sensitive-media flow defaults off, requires explicit mutual opt-in and supports revocation | Pending |
 | Chemistry | Mutual positive decision creates one persistent match after required duration; decline/one-sided decision creates none; duplicate requests idempotent | Pending |
@@ -46,3 +46,5 @@ Device A: iPhone Safari. Device B: Android Chrome or another independent phone/b
 - Cross-network video verified on physical devices with working TURN.
 - Any unavailable feature clearly disabled and omitted from marketing.
 - Owner explicitly approves the launch and commercial activation; no live payment or production data migration merely as a test.
+
+See [TURN_SETUP.md](TURN_SETUP.md) for staging server activation and physical-device procedures.

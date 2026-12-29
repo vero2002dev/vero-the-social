@@ -21,6 +21,7 @@ export async function testLive({ db, scalar, role, a, b, outsider }) {
   assert.equal(offer.state,'offer');
   assert.equal(offer.initiator,false);
   const room=offer.room;
+  assert.equal(await scalar(`SELECT vero_turn_access('${room}')`),'denied');
   assert.match(room,/^live:/);
   await assert.rejects(signal(room,'poll'), {code:'42501'});
   assert.equal((await queue(tb,'accept')).state,'offer');
@@ -30,6 +31,7 @@ export async function testLive({ db, scalar, role, a, b, outsider }) {
   assert.equal(received.room,room);
   assert.equal(received.state,'offer');
   assert.equal((await queue(ta,'accept')).state,'ready');
+  assert.equal(await scalar(`SELECT vero_turn_access('${room}')`),'allowed');
   assert.equal((await signal(room,'offer',`,'${callToken}','offer-sdp'`)).outgoing,true);
   await role('authenticated', outsider);
   await assert.rejects(signal(room,'poll'), {code:'42501'});
@@ -37,6 +39,7 @@ export async function testLive({ db, scalar, role, a, b, outsider }) {
   assert.equal((await queue(tb,'poll')).state,'ready');
   assert.equal((await signal(room,'answer',`,'${callToken}','answer-sdp'`)).answer,'answer-sdp');
   assert.equal((await queue(tb,'leave')).state,'ended');
+  assert.equal(await scalar(`SELECT vero_turn_access('${room}')`),'denied');
   await assert.rejects(signal(room,'poll'), {code:'42501'});
   await role('authenticated', a);
   assert.equal((await queue(ta,'poll')).state,'ended');
