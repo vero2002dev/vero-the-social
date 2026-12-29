@@ -43,8 +43,17 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
     let negotiating = false;
     let generation = 0;
     let timer: ReturnType<typeof setTimeout>;
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+    function clearWatchdog() { if (watchdog !== undefined) clearTimeout(watchdog); watchdog = undefined; }
+    function watch(pc: RTCPeerConnection, ms: number) {
+      clearWatchdog();
+      watchdog = setTimeout(() => {
+        if (pc === active && pc.connectionState !== 'connected') end('A ligação falhou. Tenta novamente.');
+      }, ms);
+    }
     function reset(note = '') {
       generation++;
+      clearWatchdog();
       token = undefined; invitation = null; negotiating = false;
       camera?.getTracks().forEach(t => t.stop()); camera = null;
       if (active) { active.onconnectionstatechange = null; active.close(); active = null; }
@@ -81,8 +90,10 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
         stream.getTracks().forEach(t => pc.addTrack(t, stream));
         pc.ontrack = e => { if (remote.current) remote.current.srcObject = e.streams[0]; };
         pc.onconnectionstatechange = () => {
-          if (pc.connectionState === 'connected') setPhase('live');
-          if (pc.connectionState === 'failed') end('A ligação falhou. Tenta novamente.');
+          if (pc !== active) return;
+          if (pc.connectionState === 'connected') { clearWatchdog(); setPhase('live'); }
+          else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') end('A ligação falhou. Tenta novamente.');
+          else if (pc.connectionState === 'disconnected') watch(pc, 12000);
         };
         if (offer) await pc.setRemoteDescription({ type: 'offer', sdp: offer.offer });
         const sdp = await localDescription(pc, !offer);
@@ -91,6 +102,7 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
         if (generation !== run) { await signal('end', id); return; }
         if (result.error) throw Error();
         negotiating = false;
+        if (pc.connectionState !== 'connected') watch(pc, offer ? 30000 : 60000);
         setPhase(pc.connectionState === 'connected' ? 'live' : offer ? 'connecting' : 'ringing');
       } catch {
         if (generation === run) end('Não foi possível iniciar a chamada. Verifica a câmara, o microfone e a ligação.');
@@ -109,7 +121,7 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
         if (active && data?.outgoing && data.answer && !active.remoteDescription) {
           const pc = active;
           await pc.setRemoteDescription({ type: 'answer', sdp: data.answer });
-          if (pc === active && pc.connectionState !== 'connected') setPhase('connecting');
+          if (pc === active && pc.connectionState !== 'connected') { setPhase('connecting'); watch(pc, 30000); }
         }
       } catch { if (mounted && run === generation) reset('Não foi possível contactar a conversa.'); }
       finally { if (mounted) timer = setTimeout(poll, 2500); }

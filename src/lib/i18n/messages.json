@@ -878,5 +878,10 @@
     "en": "Each new Live invitation counts as one encounter for both people. Searching, accepting and private conversations do not consume additional encounters.",
     "es": "Cada nueva invitación Live cuenta como un encuentro para ambas personas. Buscar, aceptar y conversar en privado no consume encuentros adicionales.",
     "fr": "Chaque nouvelle invitation Live compte comme une rencontre pour les deux personnes. Rechercher, accepter et discuter en privé ne consomment pas de rencontres supplémentaires."
+  },
+  "Encontros Live ilimitados": {
+    "en": "Unlimited Live encounters",
+    "es": "Encuentros Live ilimitados",
+    "fr": "Rencontres Live illimitées"
   }
 }

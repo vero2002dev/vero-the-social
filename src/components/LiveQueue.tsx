@@ -21,6 +21,7 @@ export default function LiveQueue() {
   const t=useT();
   const [session, setSession] = useState<QueueResult | null>(null);
   const [working, setWorking] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const [message, setMessage] = useState('');
   const [reason, setReason] = useState('');
   const ticket = useRef<string | null>(null);
@@ -30,6 +31,7 @@ export default function LiveQueue() {
   const db = createClient();
 
   const act = useCallback(async (action: Action, reportReason = ''): Promise<void> => {
+    if (['leave','pass','block','report'].includes(action)) setStopping(true);
     if (pending.current) {
       // End camera access immediately in the caller, then leave the queue after the poll.
       if (action !== 'poll' && (queuedAction.current?.action !== 'leave' || action === 'leave'))
@@ -41,6 +43,7 @@ export default function LiveQueue() {
     ticket.current = id;
     pending.current = true;
     if (action !== 'poll') { setWorking(true); setMessage(''); }
+    if (action === 'join') setStopping(false);
     try {
       const { data, error } = await db.rpc('vero_live_queue', {
         p_ticket: id, p_action: action, p_reason: reportReason,
@@ -119,7 +122,7 @@ export default function LiveQueue() {
           <p role="status">{session.accepted? t("À espera que a outra pessoa aceite…"): t("Queres conversar por vídeo com esta pessoa?")}</p>
           {!session.accepted && <button className="rounded-full bg-primary px-4 py-2 font-bold" disabled={working} onClick={()=>act('accept')}>{t("Aceitar convite")}</button>}
         </>}
-        {session.state==='ready' && session.room ? <VideoCall key={session.room} room={session.room}
+        {session.state==='ready' && session.room && !stopping ? <VideoCall key={session.room} room={session.room}
           allowStart={session.initiator} onFinish={()=>act('leave')} safetyControls={safety}/> : safety}
         <button className="vero-link" disabled={working} onClick={()=>act('pass')}><SkipForward className="inline" size={18}/> {t("Passar")}</button>
       </>}
