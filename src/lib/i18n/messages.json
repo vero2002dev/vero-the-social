@@ -998,5 +998,70 @@
     "en": "Could not confirm the link. It may have expired or been opened in another browser.",
     "es": "No se pudo confirmar el enlace. Puede haber caducado o haberse abierto en otro navegador.",
     "fr": "Impossible de confirmer le lien. Il a peut-être expiré ou été ouvert dans un autre navigateur."
+  },
+  "Entra na tua conta": {
+    "en": "Sign in to your account",
+    "es": "Entra en tu cuenta",
+    "fr": "Connecte-toi à ton compte"
+  },
+  "O email pode já estar confirmado. Não foi possível iniciar sessão automaticamente; entra com o teu email e palavra-passe.": {
+    "en": "Your email may already be confirmed. Automatic sign-in was not completed; sign in using your email and password.",
+    "es": "Puede que tu correo ya esté confirmado. No se pudo iniciar sesión automáticamente; entra con tu correo y contraseña.",
+    "fr": "Ton adresse e-mail est peut-être déjà confirmée. La connexion automatique a échoué ; connecte-toi avec ton e-mail et ton mot de passe."
+  },
+  "Se o login indicar que o email ainda não foi confirmado, pede um novo link.": {
+    "en": "If sign-in says your email is not confirmed, request a new link.",
+    "es": "Si al iniciar sesión se indica que el correo no está confirmado, solicita un enlace nuevo.",
+    "fr": "Si la connexion indique que ton e-mail n’est pas confirmé, demande un nouveau lien."
+  },
+  "Reenviar email de confirmação": {
+    "en": "Resend confirmation email",
+    "es": "Reenviar correo de confirmación",
+    "fr": "Renvoyer l’e-mail de confirmation"
+  },
+  "Se a tua conta aguardar confirmação, receberás um novo email. Se já confirmaste o email, entra normalmente.": {
+    "en": "If your account is awaiting confirmation, you will receive a new email. If you have already confirmed your email, sign in normally.",
+    "es": "Si tu cuenta está pendiente de confirmación, recibirás otro correo. Si ya lo confirmaste, inicia sesión normalmente.",
+    "fr": "Si ton compte attend une confirmation, tu recevras un nouvel e-mail. Si ton e-mail est déjà confirmé, connecte-toi normalement."
+  },
+  "O link é inválido ou expirou. Pede um novo link.": {
+    "en": "The link is invalid or expired. Request a new link.",
+    "es": "El enlace no es válido o ha caducado. Solicita otro.",
+    "fr": "Le lien est invalide ou expiré. Demande un nouveau lien."
+  },
+  "Confirma que pretendes recuperar a tua palavra-passe.": {
+    "en": "Confirm that you want to reset your password.",
+    "es": "Confirma que quieres recuperar tu contraseña.",
+    "fr": "Confirme que tu souhaites réinitialiser ton mot de passe."
+  },
+  "Confirma que pretendes ativar a tua conta VERO.": {
+    "en": "Confirm that you want to activate your VERO account.",
+    "es": "Confirma que quieres activar tu cuenta VERO.",
+    "fr": "Confirme que tu souhaites activer ton compte VERO."
+  },
+  "A confirmar…": {
+    "en": "Confirming…",
+    "es": "Confirmando…",
+    "fr": "Confirmation…"
+  },
+  "Continuar": {
+    "en": "Continue",
+    "es": "Continuar",
+    "fr": "Continuer"
+  },
+  "Confirmar email": {
+    "en": "Confirm email",
+    "es": "Confirmar correo",
+    "fr": "Confirmer l’e-mail"
+  },
+  "A preparar…": {
+    "en": "Preparing…",
+    "es": "Preparando…",
+    "fr": "Préparation…"
+  },
+  "Confirma primeiro o endereço de email.": {
+    "en": "Confirm your email address first.",
+    "es": "Confirma primero tu correo electrónico.",
+    "fr": "Confirme d’abord ton adresse e-mail."
   }
 }

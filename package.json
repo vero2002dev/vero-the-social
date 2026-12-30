@@ -11,10 +11,11 @@
     "supabase:generate-types": "supabase gen types typescript --local > src/types/database.types.ts",
     "test:verification": "node supabase/tests/identity-verification.mjs",
     "test:verification:connected": "node supabase/tests/connected-verification.mjs",
-    "test:regression": "npm run test:verification && npm run test:verification:connected && npm run test:turn && npm run test:staging && npm run type-check",
+    "test:regression": "npm run test:verification && npm run test:verification:connected && npm run test:turn && npm run test:staging && npm run test:email && npm run type-check",
     "test:turn": "node --test tests/turn.test.mjs",
     "build:staging": "node scripts/build-staging.mjs",
-    "test:staging": "node --test tests/staging-env.test.mjs"
+    "test:staging": "node --test tests/staging-env.test.mjs",
+    "test:email": "node --test tests/email-link.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.8.0",

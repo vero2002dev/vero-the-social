@@ -30,7 +30,7 @@ export default function LoginPage() {
             });
 
             if (error) {
-                setError("Email ou palavra-passe incorretos.");
+                setError(error.code === "email_not_confirmed" ? "Confirma primeiro o endereço de email." : "Email ou palavra-passe incorretos.");
             } else {
                 router.push("/app/live");
                 router.refresh();
@@ -63,6 +63,7 @@ export default function LoginPage() {
                         {error && (
                             <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-500 text-sm text-center">
                                 {t(error)}
+                                {error === "Confirma primeiro o endereço de email." && <Link href="/auth/resend-confirmation" className="block mt-2 underline">{t("Reenviar email de confirmação")}</Link>}
                             </div>
                         )}
                         {/* Email Field */}
