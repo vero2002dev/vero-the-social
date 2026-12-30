@@ -22,7 +22,7 @@ export default async function RoomPage({
 
   return (
     <main className="vero-chat">
-      <header className="vero-chat-header"><Link href="/app/connect?view=matches" className="vero-icon-button" aria-label={t("Voltar às ligações")}><ChevronLeft/></Link><VeroAvatar name={room.name}/><h1>{room.name}</h1><a href={`/app/connect/${id}`} className="vero-icon-button" aria-label={t("Atualizar")}><RefreshCw size={18}/></a></header>
+      <header className="vero-chat-header"><Link href="/app/connect?view=chat" className="vero-icon-button" aria-label={t("Voltar às conversas")}><ChevronLeft/></Link><VeroAvatar name={room.name}/><h1>{room.name}</h1><a href={`/app/connect/${id}`} className="vero-icon-button" aria-label={t("Atualizar")}><RefreshCw size={18}/></a></header>
       {result === 'error' && <p role="alert">{t("Não foi possível concluir a operação.")}</p>}
       <VideoCall room={id} />
       {room.messages.length === 0 && <p>{t("A conversa está aberta.")}</p>}

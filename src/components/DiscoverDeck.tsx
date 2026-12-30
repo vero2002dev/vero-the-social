@@ -4,7 +4,7 @@ import { useT } from '@/components/LocaleProvider';
 import { Children, useRef, useState, type ReactNode } from 'react';
 import { ChevronUp, SkipForward } from 'lucide-react';
 
-export default function DiscoverDeck({children}:{children:ReactNode}) {
+export default function DiscoverDeck({children,action}:{children:ReactNode;action?:ReactNode}) {
   const t=useT();
   const cards = Children.toArray(children);
   const [index,setIndex] = useState(0);
@@ -18,6 +18,7 @@ export default function DiscoverDeck({children}:{children:ReactNode}) {
     onTouchEnd={e=>{if(start.current===null)return;const dy=e.changedTouches[0].clientY-start.current;start.current=null;if(Math.abs(dy)>55)go(dy<0?1:-1);}}
     onTouchCancel={()=>{start.current=null;}}
     onWheel={e=>{if(Math.abs(e.deltaY)>25&&Date.now()-lastWheel.current>450){lastWheel.current=Date.now();go(e.deltaY>0?1:-1);}}}>
+    {action&&<div className="vero-deck-filter">{action}</div>}
     {cards[shown]}
     <div className="vero-card-actions">
       {shown>0&&<button aria-label={t("Perfil anterior")} onClick={()=>go(-1)}><ChevronUp/>{t("Anterior")}</button>}

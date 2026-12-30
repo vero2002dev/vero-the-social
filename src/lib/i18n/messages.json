@@ -1083,5 +1083,55 @@
     "en": "Go to Live",
     "es": "Ir a Live",
     "fr": "Aller au Live"
+  },
+  "Ainda não tens conversas.": {
+    "en": "You have no chats yet.",
+    "es": "Todavía no tienes chats.",
+    "fr": "Tu n’as pas encore de conversations."
+  },
+  "Ver matches": {
+    "en": "View matches",
+    "es": "Ver matches",
+    "fr": "Voir les matchs"
+  },
+  "Os pedidos e as ligações aceites aparecem aqui.": {
+    "en": "Requests and accepted connections appear here.",
+    "es": "Las solicitudes y conexiones aceptadas aparecen aquí.",
+    "fr": "Les demandes et connexions acceptées apparaissent ici."
+  },
+  "Voltar às conversas": {
+    "en": "Back to chats",
+    "es": "Volver a los chats",
+    "fr": "Retour aux conversations"
+  },
+  "As preferências são partilhadas entre Live e Discover.": {
+    "en": "Preferences are shared between Live and Discover.",
+    "es": "Las preferencias se comparten entre Live y Discover.",
+    "fr": "Les préférences sont partagées entre Live et Discover."
+  },
+  "Editar perfil de descoberta": {
+    "en": "Edit discovery profile",
+    "es": "Editar perfil de descubrimiento",
+    "fr": "Modifier le profil de découverte"
+  },
+  "Guardar perfil": {
+    "en": "Save profile",
+    "es": "Guardar perfil",
+    "fr": "Enregistrer le profil"
+  },
+  "Voltar ao perfil": {
+    "en": "Back to profile",
+    "es": "Volver al perfil",
+    "fr": "Retour au profil"
+  },
+  "Altera primeiro o filtro de localização para Global.": {
+    "en": "Change your location filter to Global first.",
+    "es": "Cambia primero el filtro de ubicación a Global.",
+    "fr": "Change d’abord le filtre de localisation en Global."
+  },
+  "Fechar": {
+    "en": "Close",
+    "es": "Cerrar",
+    "fr": "Fermer"
   }
 }

@@ -7,7 +7,8 @@ import { connectUser } from '@/lib/supabase/connect-user';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { VeroPageHeader, VeroEmpty, VeroAvatar, VeroSetting } from '@/components/VeroSurface';
-import { Compass, MessageCircleHeart, ChevronRight, Crown, SlidersHorizontal, ShieldCheck, LogOut, Heart, Video } from 'lucide-react';
+import { Compass, MessageCircleHeart, ChevronRight, Crown, SlidersHorizontal, ShieldCheck, LogOut, Heart, Video, MessageCircle } from 'lucide-react';
+import ContextFilters from '../filters/ContextFilters';
 import { changeConnection, signOutConnect } from './actions';
 
 export default async function ConnectPage({ searchParams }: { searchParams: Promise<{ result?: string; view?: string }> }) {
@@ -42,9 +43,14 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
     </div>
   </main>;
   if (view === 'filters') redirect('/app/filters');
+  if (view === 'chat') return <main className="vero-panel vero-chat-list">
+    <VeroPageHeader title="Chat"/>{notice}
+    {!people.some(p=>p.room_id) ? <VeroEmpty icon={<MessageCircle size={38}/>} title={t("Ainda não tens conversas.")} description={t("Quando há uma ligação aceite, a conversa fica aqui.")} href="/app/connect?view=matches" action={t("Ver matches")}/> :
+    <div className="vero-list">{people.filter(p=>p.room_id).map(p=><Link className="vero-list-row" href={'/app/connect/'+p.room_id} key={p.person_id}><VeroAvatar src={p.avatar} name={p.name}/><div><h2>{p.name}</h2><p>{t("Abrir conversa")}</p></div><ChevronRight size={18}/></Link>)}</div>}
+  </main>;
   if (view === 'matches') return <main className="vero-panel vero-matches-page">
     <VeroPageHeader title="Matches"/>{notice}
-    {!people.some(p=>p.match_status) ? <VeroEmpty icon={<MessageCircleHeart size={38}/>} title={t("Ainda não tens ligações ou pedidos.")} description={t("Quando há uma ligação aceite, a conversa fica aqui.")} href="/app/live" action={t("Ir para o Live")}/> :
+    {!people.some(p=>p.match_status) ? <VeroEmpty icon={<MessageCircleHeart size={38}/>} title={t("Ainda não tens ligações ou pedidos.")} description={t("Os pedidos e as ligações aceites aparecem aqui.")} href="/app/live" action={t("Ir para o Live")}/> :
     <div className="vero-list">{people.filter(p=>p.match_status).map(p=><article key={p.person_id} className="vero-match-item">
       {p.room_id ? <Link className="vero-list-row" href={'/app/connect/'+p.room_id}><VeroAvatar src={p.avatar} name={p.name}/><div><h2>{p.name}</h2><p>{t("Abrir conversa")}</p></div><ChevronRight size={18}/></Link> :
       <div className="vero-pending-match"><VeroAvatar src={p.avatar} name={p.name}/><div><h2>{p.name}</h2>{p.requested_by_me ? <p>{t("Pedido enviado")}</p> :
@@ -52,10 +58,10 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
     </article>)}</div>}
   </main>;
   if (!candidates.length) return <main className="vero-panel vero-discover-empty">
-    <VeroPageHeader title="Discover" action={<Link className="vero-icon-button" href="/app/filters" aria-label={t("Filtros")}><SlidersHorizontal size={21}/></Link>}/>{notice}
-    <VeroEmpty icon={<Compass size={40}/>} title={t("Ainda não há perfis disponíveis.")} description={t("Não há perfis disponíveis com os teus filtros.")} href="/app/filters" action={t("Ajustar filtros")}/>
+    <VeroPageHeader title="Discover" action={<ContextFilters/>}/>{notice}
+    <section className="vero-empty"><div className="vero-empty-icon"><Compass size={40}/></div><h2>{t("Ainda não há perfis disponíveis.")}</h2><p>{t("Não há perfis disponíveis com os teus filtros.")}</p></section>
   </main>;
-  return <>{notice}<DiscoverDeck>{candidates.map(p=><div key={p.person_id}>
+  return <>{notice}<DiscoverDeck action={<ContextFilters/>}>{candidates.map(p=><div key={p.person_id}>
     <DiscoverMedia uid={p.person_id} avatar={p.avatar}/>
     <div className="vero-card-copy"><h2>{p.name}</h2><p>{p.profile_kind==='couple'? t("Casal"): t("Individual")}</p>
       <form action={changeConnection}><input type="hidden" name="target" value={p.person_id}/>
