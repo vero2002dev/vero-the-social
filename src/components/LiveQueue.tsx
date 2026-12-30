@@ -3,7 +3,7 @@
 import { useT } from '@/components/LocaleProvider';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Radio, ShieldCheck, SkipForward } from 'lucide-react';
+import { Radio, ShieldCheck, SkipForward, Video, LoaderCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import VideoCall from './VideoCall';
 import Link from 'next/link';
@@ -108,19 +108,20 @@ export default function LiveQueue() {
   </details>;
   const active = session && ['waiting', 'offer', 'ready'].includes(session.state);
   return (
-    <section className="mb-6 space-y-3 rounded-xl border border-white/10 bg-black/30 p-4">
-      <div className="flex items-center gap-2"><Radio color="#d2ff54"/><h2 className="font-bold">{t("Conhecer alguém em direto")}</h2></div>
+    <section className="vero-live-card">
+      <div className="vero-live-visual" aria-hidden="true"><div className="vero-live-orbit"/><div className="vero-live-orbit vero-orbit-inner"/><div className="vero-live-symbol"><Video size={38} strokeWidth={1.6}/></div></div>
+      <h2>{t("Conhecer alguém em direto")}</h2>
       {!active && <>
         <p>{t("Encontra outra pessoa verificada que também esteja disponível para conversar por vídeo.")}</p>
-        <p className="text-sm"><ShieldCheck size={16} className="inline"/> {t("A câmara só é aberta depois de aceitares.")}</p>
-        <button disabled={working} className="w-full rounded-full bg-primary p-3 font-bold" onClick={()=>act('join')}>{t("Entrar no Live")}</button>
+        <p className="vero-live-safety"><ShieldCheck size={16}/> {t("A câmara só é aberta depois de aceitares.")}</p>
+        <button disabled={working} className="vero-button vero-button-primary w-full" onClick={()=>act('join')}><Radio size={20}/>{t("Entrar no Live")}</button>
       </>}
-      {session?.state==='waiting' && <p role="status">{t("À procura de alguém disponível…")}</p>}
+      {session?.state==='waiting' && <p role="status" className="vero-wait-status"><LoaderCircle size={20} className="animate-spin"/> {t("À procura de alguém disponível…")}</p>}
       {(session?.state==='offer'||session?.state==='ready') && <>
         <h3 className="text-xl font-bold">{session.name}</h3>
         {session.state==='offer' && <>
           <p role="status">{session.accepted? t("À espera que a outra pessoa aceite…"): t("Queres conversar por vídeo com esta pessoa?")}</p>
-          {!session.accepted && <button className="rounded-full bg-primary px-4 py-2 font-bold" disabled={working} onClick={()=>act('accept')}>{t("Aceitar convite")}</button>}
+          {!session.accepted && <button className="vero-button vero-button-primary" disabled={working} onClick={()=>act('accept')}>{t("Aceitar convite")}</button>}
         </>}
         {session.state==='ready' && session.room && !stopping ? <VideoCall key={session.room} room={session.room}
           allowStart={session.initiator} onFinish={()=>act('leave')} safetyControls={safety}/> : safety}

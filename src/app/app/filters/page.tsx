@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
 import { saveDiscovery, setDiscoveryVisibility } from './actions';
 import CountryFilters from './CountryFilters';
+import { VeroPageHeader } from '@/components/VeroSurface';
 import regions from '../../../../vero-live/regions.json';
 
 const genders=[['woman','Mulheres'],['man','Homens'],['nonbinary','Não binário'],['other','Outro']];
@@ -40,7 +41,7 @@ export default async function FiltersPage({searchParams}:{searchParams:Promise<{
   const today=new Date();
   const ageLimit=new Date(Date.UTC(today.getUTCFullYear()-18,today.getUTCMonth(),today.getUTCDate())).toISOString().slice(0,10);
   return <main className="vero-panel vero-filter-page">
-    <h1>{t("Filtros")}</h1>
+    <VeroPageHeader title={t("Filtros")}/>
     {params.result&&<p role={params.result==='saved'? 'status': 'alert'} className="vero-filter-status">{params.result==='saved'? t("Preferências guardadas."):params.result==='invalid'? t("Confirma as idades, os países e a cidade."): t("Não foi possível guardar. Tenta novamente.")}</p>}
     <form action={saveDiscovery} className="vero-filter-form">
       <fieldset className="vero-filter-group"><legend>{t("Quero conhecer")}</legend>

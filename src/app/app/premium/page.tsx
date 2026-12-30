@@ -1,8 +1,9 @@
 import { getLocale, getTranslator } from '@/lib/i18n/server';
 import { createClient } from '@/lib/supabase/server';
 import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
-import { Radio, ShieldCheck, Crown, Check } from 'lucide-react';
+import { Radio, ShieldCheck, Crown, Check, ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
+import { VeroPageHeader } from '@/components/VeroSurface';
 import { redirect } from 'next/navigation';
 
 export default async function PremiumPage() {
@@ -13,8 +14,8 @@ export default async function PremiumPage() {
   const price = new Intl.NumberFormat(locale, { style:'currency',currency:'EUR' }).format(9.99);
   const reset = status ? new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(status.reset_at)) : null;
   return <main className="vero-panel vero-premium">
-    <Link className="vero-link" href={usesConnectedSchema()?'/app/connect?view=profile':'/app/profile'}>{t('O meu perfil')}</Link>
-    <div className="flex items-center gap-2"><Crown color="#d2ff54"/><h1>VERO Premium</h1></div>
+    <VeroPageHeader title="VERO Premium" action={<Link className="vero-icon-button" href={usesConnectedSchema()?'/app/connect?view=profile':'/app/profile'} aria-label={t('O meu perfil')}><ChevronLeft size={22}/></Link>}/>
+    <div className="vero-premium-hero"><Crown size={42} strokeWidth={1.5}/><h2>{t("Encontros Live ilimitados")}</h2></div>
     {error || !status ? <p role="alert">{t('Não foi possível consultar o teu plano.')}</p> :
       <section className="vero-filter-group">
         <h2>{t('O teu plano')}: {status.plan === 'premium' ? 'Premium' : 'Free'}</h2>

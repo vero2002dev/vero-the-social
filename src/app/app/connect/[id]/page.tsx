@@ -3,6 +3,8 @@ import VideoCall from "@/components/VideoCall";
 import { connectUser } from '@/lib/supabase/connect-user';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ChevronLeft, RefreshCw, Send, ShieldCheck } from 'lucide-react';
+import { VeroAvatar } from '@/components/VeroSurface';
 import { changeRoom } from '../actions';
 
 export default async function RoomPage({
@@ -19,30 +21,26 @@ export default async function RoomPage({
   if (error || !room) notFound();
 
   return (
-    <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-5 text-white">
-      <Link href="/app/connect" className="underline">{t("Voltar às ligações")}</Link>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">{room.name}</h1>
-        <a href={`/app/connect/${id}`} className="underline">{t("Atualizar")}</a>
-      </div>
+    <main className="vero-chat">
+      <header className="vero-chat-header"><Link href="/app/connect?view=matches" className="vero-icon-button" aria-label={t("Voltar às ligações")}><ChevronLeft/></Link><VeroAvatar name={room.name}/><h1>{room.name}</h1><a href={`/app/connect/${id}`} className="vero-icon-button" aria-label={t("Atualizar")}><RefreshCw size={18}/></a></header>
       {result === 'error' && <p role="alert">{t("Não foi possível concluir a operação.")}</p>}
       <VideoCall room={id} />
       {room.messages.length === 0 && <p>{t("A conversa está aberta.")}</p>}
-      <ul className="space-y-2">
+      <ul className="vero-message-list">
         {room.messages.map(message => (
-          <li key={message.id} className={`w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-lg p-2 ${message.mine ?  'ml-auto bg-slate-700' :  'bg-slate-900'}`}>
+          <li key={message.id} className={`vero-message ${message.mine ? "mine" : "theirs"}`}>
             {message.body}
           </li>
         ))}
       </ul>
-      <form action={changeRoom} className="space-y-2">
+      <form action={changeRoom} className="vero-composer">
         <input type="hidden" name="room" value={id} />
-        <label className="block" htmlFor="message">{t("Mensagem")}</label>
-        <textarea id="message" name="text" maxLength={1000} required className="w-full rounded border border-white/25 bg-black p-2" />
-        <button className="underline" type="submit" name="action" value="send">{t("Enviar")}</button>
+        <label className="sr-only" htmlFor="message">{t("Mensagem")}</label>
+        <textarea id="message" name="text" maxLength={1000} required placeholder={t("Mensagem")} rows={2} className="vero-message-input" />
+        <button className="vero-send" type="submit" name="action" value="send" aria-label={t("Enviar")}><Send size={20}/></button>
       </form>
-      <details>
-        <summary>{t("Bloquear ou denunciar")}</summary>
+      <details className="vero-chat-safety">
+        <summary><ShieldCheck size={16}/>{t("Bloquear ou denunciar")}</summary>
         <form action={changeRoom} className="mt-2 space-y-2">
           <input type="hidden" name="room" value={id} />
           <label htmlFor="reason">{t("Motivo da denúncia")}</label>

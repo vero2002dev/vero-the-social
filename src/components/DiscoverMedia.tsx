@@ -3,7 +3,7 @@
 import { useT } from '@/components/LocaleProvider';
 
 import { useEffect, useRef, useState } from 'react';
-import { Film, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Film, Pause, Play, Volume2, VolumeX, UserRound } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 export default function DiscoverMedia({ uid, avatar }: { uid: string; avatar?: string | null }) {
@@ -28,7 +28,7 @@ export default function DiscoverMedia({ uid, avatar }: { uid: string; avatar?: s
   }, [db, uid]);
 
   return <>
-    {avatar && <img className="vero-card-photo" src={avatar} alt=""/>}
+    {avatar ? <img className="vero-card-photo" src={avatar} alt=""/> : <div className="vero-card-fallback" aria-hidden="true"><UserRound size={76} strokeWidth={1}/></div>}
     {src && <>
       <video ref={video} className="vero-card-photo vero-intro-video" src={src} autoPlay loop muted={muted}
         playsInline preload="metadata" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}

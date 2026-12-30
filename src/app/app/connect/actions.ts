@@ -15,7 +15,8 @@ export async function changeConnection(form: FormData) {
   const { data, error } = await createServiceClient().rpc('vero_connection_action', {
     p_viewer: user.id, p_target: target, p_action: action,
   });
-  redirect(data && !error ? '/app/connect' : '/app/connect?result=error');
+  const destination = action === 'request' ? '/app/connect' : '/app/connect?view=matches';
+  redirect(data && !error ? destination : destination + (destination.includes('?') ? '&' : '?') + 'result=error');
 }
 
 export async function changeRoom(form: FormData) {

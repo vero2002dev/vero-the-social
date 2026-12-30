@@ -6,6 +6,8 @@ import ProfileVideo from "@/components/ProfileVideo";
 import { connectUser } from '@/lib/supabase/connect-user';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { VeroPageHeader, VeroEmpty, VeroAvatar, VeroSetting } from '@/components/VeroSurface';
+import { Compass, MessageCircleHeart, ChevronRight, Crown, SlidersHorizontal, ShieldCheck, LogOut, Heart, Video } from 'lucide-react';
 import { changeConnection, signOutConnect } from './actions';
 
 export default async function ConnectPage({ searchParams }: { searchParams: Promise<{ result?: string; view?: string }> }) {
@@ -23,23 +25,39 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
   const candidates = people.filter(p => !p.match_status);
   const notice = (params.result === 'error' || results.error || profile.error) &&
     <p role="alert">{t("Não foi possível carregar ou atualizar o perfil.")}</p>;
-  if (view === 'profile') return <main className="vero-panel"><h1>{t("O meu perfil")}</h1>{notice}
-    <div className="vero-person">{profile.data?.avatar_url && <img alt="" src={profile.data.avatar_url}/>}<h2>{profile.data?.display_name || t("Perfil VERO")}</h2></div>
-    {admin.data === true && <Link className="vero-link" href="/admin/verify">Painel de administração</Link>}<LanguagePicker/><Link className="vero-link" href="/app/premium">VERO Premium</Link><Link className="vero-link" href="/app/filters">{t("Perfil de descoberta")}</Link><ProfileVideo uid={user.id} edit/><form action={signOutConnect}><button className="vero-link">{t("Sair da conta")}</button></form></main>;
+  if (view === 'profile') return <main className="vero-panel vero-profile-page">
+    <VeroPageHeader title={t("O meu perfil")}/>{notice}
+    <section className="vero-profile-hero">
+      <VeroAvatar large src={profile.data?.avatar_url} name={profile.data?.display_name}/>
+      <h2>{profile.data?.display_name || t("Perfil VERO")}</h2>
+      {admin.data === true && process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === "staging" && <span className="vero-test-label"><ShieldCheck size={14}/>{t("Conta administrativa · ambiente de testes")}</span>}
+    </section>
+    <ProfileVideo uid={user.id} edit/>
+    <div className="vero-settings">
+      <VeroSetting href="/app/filters" icon={<SlidersHorizontal size={20}/>}>{t("Perfil de descoberta")}</VeroSetting>
+      <VeroSetting href="/app/premium" icon={<Crown size={20}/>}>VERO Premium</VeroSetting>
+      {admin.data === true && <VeroSetting href="/admin/verify" icon={<ShieldCheck size={20}/>}>{t("Painel de administração")}</VeroSetting>}
+      <div className="vero-language-row"><LanguagePicker/></div>
+      <form action={signOutConnect}><button className="vero-setting vero-logout"><LogOut size={20}/><span>{t("Sair da conta")}</span><ChevronRight size={16}/></button></form>
+    </div>
+  </main>;
   if (view === 'filters') redirect('/app/filters');
-  if (view === 'matches') return <main className="vero-panel"><h1>Matches</h1>{notice}
-    {!people.some(p=>p.match_status) && <p>{t("Ainda não tens ligações ou pedidos.")}</p>}
-    {people.filter(p=>p.match_status).map(p=><article key={p.person_id} className="py-3">
-      <h2>{p.name}</h2>{p.room_id ? <Link className="vero-link" href={'/app/connect/'+p.room_id}>{t("Abrir conversa")}</Link> :
-        p.requested_by_me ? <p>{t("Pedido enviado")}</p> : <form className="flex gap-4" action={changeConnection}>
-          <input type="hidden" name="target" value={p.person_id}/><button name="action" value="accept">{t("Aceitar")}</button><button name="action" value="reject">{t("Recusar")}</button></form>}
-    </article>)}</main>;
-  if (!candidates.length) return <main className="vero-panel"><h1>Discover</h1>{notice}
-    <p>{t("Não há perfis disponíveis com os teus filtros.")}</p>
-    <Link className="vero-link" href="/app/filters">{t("Ajustar filtros")}</Link></main>;
+  if (view === 'matches') return <main className="vero-panel vero-matches-page">
+    <VeroPageHeader title="Matches"/>{notice}
+    {!people.some(p=>p.match_status) ? <VeroEmpty icon={<MessageCircleHeart size={38}/>} title={t("Ainda não tens ligações ou pedidos.")} description={t("Quando há uma ligação aceite, a conversa fica aqui.")} href="/app/live" action={t("Ir para o Live")}/> :
+    <div className="vero-list">{people.filter(p=>p.match_status).map(p=><article key={p.person_id} className="vero-match-item">
+      {p.room_id ? <Link className="vero-list-row" href={'/app/connect/'+p.room_id}><VeroAvatar src={p.avatar} name={p.name}/><div><h2>{p.name}</h2><p>{t("Abrir conversa")}</p></div><ChevronRight size={18}/></Link> :
+      <div className="vero-pending-match"><VeroAvatar src={p.avatar} name={p.name}/><div><h2>{p.name}</h2>{p.requested_by_me ? <p>{t("Pedido enviado")}</p> :
+      <form className="vero-match-actions" action={changeConnection}><input type="hidden" name="target" value={p.person_id}/><button className="vero-button vero-button-primary" name="action" value="accept">{t("Aceitar")}</button><button className="vero-button vero-button-secondary" name="action" value="reject">{t("Recusar")}</button></form>}</div></div>}
+    </article>)}</div>}
+  </main>;
+  if (!candidates.length) return <main className="vero-panel vero-discover-empty">
+    <VeroPageHeader title="Discover" action={<Link className="vero-icon-button" href="/app/filters" aria-label={t("Filtros")}><SlidersHorizontal size={21}/></Link>}/>{notice}
+    <VeroEmpty icon={<Compass size={40}/>} title={t("Ainda não há perfis disponíveis.")} description={t("Não há perfis disponíveis com os teus filtros.")} href="/app/filters" action={t("Ajustar filtros")}/>
+  </main>;
   return <>{notice}<DiscoverDeck>{candidates.map(p=><div key={p.person_id}>
     <DiscoverMedia uid={p.person_id} avatar={p.avatar}/>
     <div className="vero-card-copy"><h2>{p.name}</h2><p>{p.profile_kind==='couple'? t("Casal"): t("Individual")}</p>
       <form action={changeConnection}><input type="hidden" name="target" value={p.person_id}/>
-      <button className="vero-link" name="action" value="request">{t("Pedir ligação")}</button></form></div></div>)}</DiscoverDeck></>;
+      <button className="vero-discover-request" name="action" value="request"><Heart size={19}/>{t("Pedir ligação")}</button></form></div></div>)}</DiscoverDeck></>;
 }

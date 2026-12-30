@@ -1063,5 +1063,25 @@
     "en": "Confirm your email address first.",
     "es": "Confirma primero tu correo electrónico.",
     "fr": "Confirme d’abord ton adresse e-mail."
+  },
+  "Conta administrativa · ambiente de testes": {
+    "en": "Administrator account · test environment",
+    "es": "Cuenta administrativa · entorno de pruebas",
+    "fr": "Compte administrateur · environnement de test"
+  },
+  "Painel de administração": {
+    "en": "Admin panel",
+    "es": "Panel de administración",
+    "fr": "Panneau d’administration"
+  },
+  "Quando há uma ligação aceite, a conversa fica aqui.": {
+    "en": "Once a connection is accepted, the conversation appears here.",
+    "es": "Cuando se acepta una conexión, la conversación aparece aquí.",
+    "fr": "Lorsqu’une connexion est acceptée, la conversation apparaît ici."
+  },
+  "Ir para o Live": {
+    "en": "Go to Live",
+    "es": "Ir a Live",
+    "fr": "Aller au Live"
   }
 }

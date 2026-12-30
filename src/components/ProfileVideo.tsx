@@ -3,6 +3,7 @@
 import { useT } from '@/components/LocaleProvider';
 
 import { useEffect, useState } from 'react';
+import { Film, Upload, Trash2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 async function checkClip(file: File) {
@@ -53,14 +54,14 @@ export default function ProfileVideo({ uid, edit = false }: { uid: string; edit?
     if (error) setError('Não foi possível abrir o vídeo.'); else { setError(''); setSrc(data.signedUrl); }
   }
   if (!edit && !present) return null;
-  return <section className="my-3 w-full space-y-2 rounded-xl bg-black/70 p-3 text-white">
-    {edit && <h2 className="font-semibold">{t("Vídeo de apresentação")}</h2>}
-    {src ? <video className="max-h-48 w-full" controls playsInline src={src} onError={() => { setSrc(''); setError('Abre o vídeo novamente.'); }} /> :
-      present && <button className="underline" onClick={play}>{t("Ver apresentação")}</button>}
-    {edit && <><label className="block text-sm">{present ? t("Substituir vídeo · até 30 s") : t("Adicionar vídeo · até 30 s")}
-      <input className="block max-w-full" type="file" accept="video/mp4,video/webm,video/quicktime" disabled={busy}
+  return <section className="vero-profile-video">
+    {edit && <h2><Film size={20}/>{t("Vídeo de apresentação")}</h2>}
+    {src ? <video className="vero-video-preview" controls playsInline src={src} onError={() => { setSrc(''); setError('Abre o vídeo novamente.'); }} /> :
+      present && <button className="vero-button vero-button-secondary" onClick={play}>{t("Ver apresentação")}</button>}
+    {edit && <><label className="vero-upload-control"><Upload size={19}/><span>{present ? t("Substituir vídeo · até 30 s") : t("Adicionar vídeo · até 30 s")}</span>
+      <input className="vero-file-input" type="file" accept="video/mp4,video/webm,video/quicktime" disabled={busy}
         onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void change(file); }} /></label>
-      {present && <button disabled={busy} className="underline" onClick={() => change()}>{t("Remover vídeo")}</button>}</>}
+      {present && <button disabled={busy} className="vero-text-action" onClick={() => change()}><Trash2 size={16}/>{t("Remover vídeo")}</button>}</>}
     {busy && <p role="status">{t("A guardar…")}</p>}{error && <p role="alert">{t(error)}</p>}
   </section>;
 }
