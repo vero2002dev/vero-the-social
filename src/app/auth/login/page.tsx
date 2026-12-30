@@ -122,7 +122,7 @@ export default function LoginPage() {
 
                     {/* Forgot Password */}
                     <div className="text-center pt-2">
-                        <Link href="#" className="text-xs font-normal text-gray-500 hover:text-gray-300 transition-colors">
+                        <Link href="/auth/forgot-password" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">
                             {t("Esqueci-me da password")}
                         </Link>
                     </div>

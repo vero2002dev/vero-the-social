@@ -26,3 +26,6 @@ Do not paste any private token in chat or commit it to GitHub. Preview build che
 6. For video, follow [TURN_SETUP.md](TURN_SETUP.md). Do not activate billing without the owner's approval.
 
 The guard applies to branch builds as well, but branch deployment is not required for this workflow. The Netlify project remains connected to its original production branch.
+
+## Password recovery QA
+Add the exact preview origin's `/auth/callback` and `/auth/recovery/callback` URLs to the **staging** Supabase Auth Redirect URLs allowlist. Use the stable Deploy Preview alias (not a per-build permalink) for email tests. Password recovery uses PKCE: request and open the email link in the same browser. Test registration, receipt, expired or reused links, confirmation mismatch, password update, old-password rejection and new-password login using a real authorized test mailbox. Do not send recovery mail to third-party addresses or reuse production credentials. Supabase's default email delivery may be restricted; custom SMTP is required before public launch.

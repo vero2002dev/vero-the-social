@@ -893,5 +893,110 @@
     "en": "Unable to maintain the secure connection.",
     "es": "No se pudo mantener la conexión segura.",
     "fr": "Impossible de maintenir la connexion sécurisée."
+  },
+  "Recuperar palavra-passe": {
+    "en": "Reset password",
+    "es": "Recuperar contraseña",
+    "fr": "Réinitialiser le mot de passe"
+  },
+  "Se existir uma conta com este email, receberás um link de recuperação. Verifica também o spam.": {
+    "en": "If an account exists for this email, you will receive a recovery link. Check your spam folder too.",
+    "es": "Si existe una cuenta con este correo, recibirás un enlace de recuperación. Revisa también el spam.",
+    "fr": "Si un compte existe pour cet e-mail, tu recevras un lien de récupération. Vérifie aussi les indésirables."
+  },
+  "Abre o link no mesmo navegador em que pediste a recuperação.": {
+    "en": "Open the link in the same browser where you requested recovery.",
+    "es": "Abre el enlace en el mismo navegador donde solicitaste la recuperación.",
+    "fr": "Ouvre le lien dans le même navigateur que celui utilisé pour la demande."
+  },
+  "Tentar outro email": {
+    "en": "Try another email",
+    "es": "Probar otro correo",
+    "fr": "Essayer un autre e-mail"
+  },
+  "Indica o email associado à tua conta.": {
+    "en": "Enter the email linked to your account.",
+    "es": "Introduce el correo asociado a tu cuenta.",
+    "fr": "Saisis l’e-mail associé à ton compte."
+  },
+  "Não foi possível fazer o pedido. Tenta novamente mais tarde.": {
+    "en": "Could not complete the request. Try again later.",
+    "es": "No se pudo completar la solicitud. Inténtalo más tarde.",
+    "fr": "Impossible de traiter la demande. Réessaie plus tard."
+  },
+  "A enviar…": {
+    "en": "Sending…",
+    "es": "Enviando…",
+    "fr": "Envoi…"
+  },
+  "Enviar link de recuperação": {
+    "en": "Send recovery link",
+    "es": "Enviar enlace de recuperación",
+    "fr": "Envoyer le lien de récupération"
+  },
+  "Voltar ao login": {
+    "en": "Back to login",
+    "es": "Volver al inicio de sesión",
+    "fr": "Retour à la connexion"
+  },
+  "Definir nova palavra-passe": {
+    "en": "Set a new password",
+    "es": "Establecer una nueva contraseña",
+    "fr": "Définir un nouveau mot de passe"
+  },
+  "O link é inválido ou expirou. Pede um novo link de recuperação.": {
+    "en": "This link is invalid or expired. Request a new recovery link.",
+    "es": "El enlace no es válido o ha caducado. Solicita uno nuevo.",
+    "fr": "Ce lien est invalide ou expiré. Demande un nouveau lien de récupération."
+  },
+  "Pedir novo link": {
+    "en": "Request a new link",
+    "es": "Solicitar un nuevo enlace",
+    "fr": "Demander un nouveau lien"
+  },
+  "Usa pelo menos 8 caracteres.": {
+    "en": "Use at least 8 characters.",
+    "es": "Usa al menos 8 caracteres.",
+    "fr": "Utilise au moins 8 caractères."
+  },
+  "As palavras-passe não coincidem.": {
+    "en": "Passwords do not match.",
+    "es": "Las contraseñas no coinciden.",
+    "fr": "Les mots de passe ne correspondent pas."
+  },
+  "Não foi possível atualizar a palavra-passe. Verifica os requisitos ou pede um novo link.": {
+    "en": "Could not update the password. Check the requirements or request a new link.",
+    "es": "No se pudo actualizar la contraseña. Comprueba los requisitos o solicita un enlace nuevo.",
+    "fr": "Impossible de modifier le mot de passe. Vérifie les exigences ou demande un nouveau lien."
+  },
+  "Não foi possível concluir o pedido. Tenta novamente mais tarde.": {
+    "en": "Could not complete the request. Try again later.",
+    "es": "No se pudo completar la solicitud. Inténtalo más tarde.",
+    "fr": "Impossible de traiter la demande. Réessaie plus tard."
+  },
+  "Palavra-passe atualizada. Já podes entrar com a nova palavra-passe.": {
+    "en": "Password updated. You can now sign in with your new password.",
+    "es": "Contraseña actualizada. Ya puedes iniciar sesión con tu nueva contraseña.",
+    "fr": "Mot de passe modifié. Tu peux te connecter avec ton nouveau mot de passe."
+  },
+  "Nova palavra-passe": {
+    "en": "New password",
+    "es": "Nueva contraseña",
+    "fr": "Nouveau mot de passe"
+  },
+  "Confirma a palavra-passe": {
+    "en": "Confirm password",
+    "es": "Confirma la contraseña",
+    "fr": "Confirme le mot de passe"
+  },
+  "Guardar palavra-passe": {
+    "en": "Save password",
+    "es": "Guardar contraseña",
+    "fr": "Enregistrer le mot de passe"
+  },
+  "Não foi possível confirmar o link. Pode ter expirado ou ter sido aberto noutro navegador.": {
+    "en": "Could not confirm the link. It may have expired or been opened in another browser.",
+    "es": "No se pudo confirmar el enlace. Puede haber caducado o haberse abierto en otro navegador.",
+    "fr": "Impossible de confirmer le lien. Il a peut-être expiré ou été ouvert dans un autre navigateur."
   }
 }
