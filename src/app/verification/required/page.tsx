@@ -39,8 +39,15 @@ export default async function VerificationRequiredPage({
   ]);
   if (profile.data && !profile.data.terms_accepted_at) redirect('/onboarding/terms');
   const approved = profile.data?.identity_verified_at && profile.data.verification_status === verifiedProfileStatus();
-  const verified = approved && (connected ? (await supabase.rpc('is_verified', { profile_id: user.id })).data : true);
-  if (verified) redirect(appHome());
+  const verified = connected ? (await supabase.rpc('is_verified', { profile_id: user.id })).data === true : !!approved;
+  if (verified && approved) redirect(appHome());
+  const staging = process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === 'staging' &&
+    process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://niyratbbfustnustjaqn.supabase.co';
+  if (staging && connected && verified && user.email_confirmed_at && profile.data?.terms_accepted_at &&
+    profile.data.verification_status === 'pending') {
+    const { data: admin, error } = await supabase.rpc('is_admin');
+    if (!error && admin === true) redirect(appHome());
+  }
 
   const notice = verificationNoticeUrl();
   let status: string | null = null;

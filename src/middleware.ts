@@ -57,13 +57,20 @@ export async function middleware(request: NextRequest) {
       .eq('id', user.id).maybeSingle();
 
     if (profile && !profile.terms_accepted_at) return redirectTo('/onboarding/terms');
-    if (profile?.verification_status !== verifiedProfileStatus() || !profile.identity_verified_at) {
-      return redirectTo('/verification/required');
-    }
+    const approved = profile?.verification_status === verifiedProfileStatus() && !!profile.identity_verified_at;
+    // The test entitlement exists only in the isolated staging database, and
+    // must pass both its database gate and the authenticated admin check.
     if (usesConnectedSchema()) {
-      const { data: verified } = await supabase.rpc('is_verified', { profile_id: user.id });
-      if (!verified) return redirectTo('/verification/required');
-    }
+      const { data: verified, error } = await supabase.rpc('is_verified', { profile_id: user.id });
+      if (error || verified !== true) return redirectTo('/verification/required');
+      if (!approved) {
+        const staging = process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === 'staging' &&
+          process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://niyratbbfustnustjaqn.supabase.co';
+        if (!staging || !user.email_confirmed_at || !profile?.terms_accepted_at || profile.verification_status !== 'pending') return redirectTo('/verification/required');
+        const { data: admin, error: adminError } = await supabase.rpc('is_admin');
+        if (adminError || admin !== true) return redirectTo('/verification/required');
+      }
+    } else if (!approved) return redirectTo('/verification/required');
     if (usesConnectedSchema() && pathname !== '/app/live' && pathname !== '/app/premium' && pathname !== '/app/filters' && pathname !== '/app/connect' && !pathname.startsWith('/app/connect/')) {
       return redirectTo(appHome());
     }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
 import { createClient } from '@/lib/supabase/server';
 import { isUuid } from '@/lib/supabase/identity-verification';
@@ -17,7 +18,7 @@ export default async function AdminVerifyPage({
 
   return (
     <div className="space-y-5 p-6">
-      <h1 className="text-2xl font-bold">Pedidos de verificação</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">Pedidos de verificação</h1><Link href="/app/live" className="rounded-lg bg-white px-4 py-2 font-semibold text-black">Abrir VERO</Link></div>
       {isUuid(cleanup) && (action === 'approve' || action === 'reject') && (
         <form action="/api/admin/verify" method="POST" className="space-y-2 rounded-lg border border-amber-400 p-4">
           <p>A decisão ficou registada. A eliminação dos ficheiros de prova falhou.</p>

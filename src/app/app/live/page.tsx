@@ -12,6 +12,7 @@ export default async function LivePage() {
   const {data:{user}} = await db.auth.getUser();
   if (!user) redirect('/auth/login');
   const connected = usesConnectedSchema();
+  const { data: isAdmin } = await db.rpc("is_admin");
   async function rooms() {
     if (connected) {
       const {data,error} = await db.rpc('vero_connections');
@@ -28,6 +29,8 @@ export default async function LivePage() {
   }
   const people = await rooms();
   return <main className="vero-panel"><Radio color="#d2ff54"/><h1>Live</h1>
+    {isAdmin === true && <Link className="vero-link" href="/admin/verify">Painel de administração</Link>}
+    {isAdmin === true && process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === "staging" && <p className="text-sm text-neutral-300">Conta administrativa · ambiente de testes</p>}
     <LiveQueue/>
     <Link className="vero-link" href="/app/premium">{t("Ver plano e limite diário")}</Link>
     <Link className="vero-link" href="/app/filters">{t("Ajustar filtros do Live")}</Link>
