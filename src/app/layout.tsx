@@ -1,13 +1,6 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-});
+import './plus-jakarta-sans.css';
 
 export const metadata: Metadata = {
   title: 'VERO - Authentic Connections',
@@ -54,7 +47,7 @@ export default async function RootLayout({
         <link rel="apple-touch-icon" href="/apple-icon.png" />
         <meta name="theme-color" content="#549B8C" />
       </head>
-      <body className={`${plusJakarta.variable} font-display antialiased`}>
+      <body className="font-display antialiased">
         <PWARegister />
         <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
