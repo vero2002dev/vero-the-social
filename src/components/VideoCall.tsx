@@ -41,7 +41,7 @@ async function localDescription(pc: RTCPeerConnection, outgoing: boolean) {
   return sdp;
 }
 
-export default function VideoCall({ room, allowStart = true, onFinish, safetyControls }: { room: string; allowStart?: boolean; onFinish?: () => void; safetyControls?: ReactNode }) {
+export default function VideoCall({ room, allowStart = true, onFinish, safetyControls, localPeople = 1, remotePeople = 1 }: { room: string; allowStart?: boolean; onFinish?: () => void; safetyControls?: ReactNode; localPeople?: 1 | 2; remotePeople?: 1 | 2 }) {
   const t=useT();
   const local = useRef<HTMLVideoElement>(null);
   const remote = useRef<HTMLVideoElement>(null);
@@ -132,7 +132,7 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
       try {
         const { expiresAt, ...config } = await loadIce(room);
         if (generation !== run) return;
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: 'user' } });
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: 'user', ...(localPeople===2 ? { width: { ideal: 1280 }, height: { ideal: 720 } } : {}) } });
         if (generation !== run) { stream.getTracks().forEach(t => t.stop()); return; }
         camera = stream;
         const pc = new RTCPeerConnection(config);
@@ -183,7 +183,7 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
     const leave = () => end();
     window.addEventListener('pagehide', leave);
     return () => { mounted = false; clearTimeout(timer); end(); actions.current = null; window.removeEventListener('pagehide', leave); };
-  }, [room]);
+  }, [room, localPeople]);
   function toggle(kind:'audio'|'video') {
     const stream = local.current?.srcObject as MediaStream | null;
     const tracks = kind === 'audio' ? stream?.getAudioTracks() : stream?.getVideoTracks();
@@ -204,8 +204,8 @@ export default function VideoCall({ room, allowStart = true, onFinish, safetyCon
     {phase !== 'idle' && <button className="call-end ml-3 underline" onClick={() => { actions.current?.end(); onFinish?.(); }}>
       {phase === 'incoming' ? t("Recusar") : t("Terminar")}</button>}
     <div hidden={phase === 'idle' || phase === 'incoming'} className="streams relative">
-      <video ref={remote} autoPlay playsInline controls className="remote" />
-      <video ref={local} autoPlay playsInline muted className="self" />
+      <video ref={remote} autoPlay playsInline controls className="remote" style={remotePeople===2 ? { objectFit: "contain", backgroundColor: "#09090b" } : undefined} />
+      <video ref={local} autoPlay playsInline muted className="self" style={localPeople===2 ? { width: "38%", objectFit: "contain" } : undefined} />
     </div>
     {room.startsWith('live:') && phase==='live' && <LiveChemistry room={room}/>}
     {phase==='live' && process.env.NEXT_PUBLIC_VERO_VIDEO_DIAGNOSTICS==='true' && <p className="relative z-10 rounded bg-black/70 p-2 text-xs" data-testid="ice-diagnostics">

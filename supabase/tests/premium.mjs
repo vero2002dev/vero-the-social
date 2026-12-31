@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 export async function testPremium({db,scalar,role,a,b,outsider}) {
   const ta='60000000-0000-4000-8000-000000000001', tb='60000000-0000-4000-8000-000000000002';
-  const queue=(token,action)=>scalar(`SELECT vero_live_queue('${token}','${action}')`);
+  const queue=(token,action)=>scalar(`SELECT vero_live_queue('${token}','${action}','${action==='accept'?(token===ta?'participants-confirmed:1:2':'participants-confirmed:2:1'):''}')`);
   const status=()=>scalar('SELECT vero_plan_status()');
   async function denied(fn) {
     await db.exec('SAVEPOINT denial');

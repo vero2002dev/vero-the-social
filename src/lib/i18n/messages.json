@@ -1133,5 +1133,45 @@
     "en": "Close",
     "es": "Cerrar",
     "fr": "Fermer"
+  },
+  "Somos as duas pessoas do perfil, estamos juntas na mesma câmara e ambas queremos participar.": {
+    "en": "We are the two people on this profile, together on the same camera, and both want to join.",
+    "es": "Somos las dos personas del perfil, estamos juntas ante la misma cámara y ambas queremos participar.",
+    "fr": "Nous sommes les deux personnes du profil, ensemble devant la même caméra, et souhaitons participer toutes les deux."
+  },
+  "Casal com casal": {
+    "en": "Couple with couple",
+    "es": "Pareja con pareja",
+    "fr": "Couple avec couple"
+  },
+  "Casal com individual": {
+    "en": "Couple with individual",
+    "es": "Pareja con persona individual",
+    "fr": "Couple avec personne seule"
+  },
+  "Individual com casal": {
+    "en": "Individual with couple",
+    "es": "Persona individual con pareja",
+    "fr": "Personne seule avec couple"
+  },
+  "Individual com individual": {
+    "en": "Individual with individual",
+    "es": "Persona individual con persona individual",
+    "fr": "Personne seule avec personne seule"
+  },
+  "Não foi possível confirmar os participantes desta chamada.": {
+    "en": "Unable to confirm the participants in this call.",
+    "es": "No se pudo confirmar a los participantes de esta llamada.",
+    "fr": "Impossible de confirmer les participants de cet appel."
+  },
+  "Cada casal participa junto na mesma câmara. Só as pessoas do perfil podem aparecer.": {
+    "en": "Each couple joins together on one camera. Only the people on the profile may appear.",
+    "es": "Cada pareja participa junta ante la misma cámara. Solo pueden aparecer las personas del perfil.",
+    "fr": "Chaque couple participe ensemble devant la même caméra. Seules les personnes du profil peuvent apparaître."
+  },
+  "Queres aceitar esta videochamada?": {
+    "en": "Would you like to accept this video call?",
+    "es": "¿Quieres aceptar esta videollamada?",
+    "fr": "Souhaites-tu accepter cet appel vidéo ?"
   }
 }

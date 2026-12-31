@@ -24,13 +24,18 @@ export async function testLive({ db, scalar, role, a, b, outsider }) {
   assert.equal(await scalar(`SELECT vero_turn_access('${room}')`),'denied');
   assert.match(room,/^live:/);
   await assert.rejects(signal(room,'poll'), {code:'42501'});
-  assert.equal((await queue(tb,'accept')).state,'offer');
+  assert.equal(offer.own_count,2); assert.equal(offer.peer_count,1);
+  assert.equal((await queue(tb,'accept')).accepted,false,'group consent cannot be omitted');
+  assert.equal((await queue(tb,'accept','participants-confirmed:1:2')).accepted,false,'reverse dynamic rejected');
+  assert.equal((await queue(tb,'accept','participants-confirmed:2:1')).accepted,true);
   await assert.rejects(signal(room,'offer',`,'${callToken}','sdp'`), {code:'42501'});
   await role('authenticated', a);
   const received=await queue(ta,'poll');
   assert.equal(received.room,room);
   assert.equal(received.state,'offer');
-  assert.equal((await queue(ta,'accept')).state,'ready');
+  assert.equal(received.own_count,1); assert.equal(received.peer_count,2);
+  assert.equal((await queue(ta,'accept')).accepted,false);
+  assert.equal((await queue(ta,'accept','participants-confirmed:1:2')).state,'ready');
   assert.equal(await scalar(`SELECT vero_turn_access('${room}')`),'allowed');
   assert.equal((await signal(room,'offer',`,'${callToken}','offer-sdp'`)).outgoing,true);
   await role('authenticated', outsider);
@@ -90,4 +95,29 @@ export async function testLive({ db, scalar, role, a, b, outsider }) {
   // Reset only the test fixture so the subsequent existing app match tests remain independent.
   await db.exec("RESET ROLE; DELETE FROM public.vero_live_exclusions; DELETE FROM public.vero_live_presence;" +
     (await scalar("SELECT to_regclass('public.blocks') IS NOT NULL") ? " DELETE FROM public.blocks;" : ""));
+  // Exercise all four views without changing any real account; roll back fixture changes.
+  await db.exec('RESET ROLE; BEGIN');
+  try {
+    for (const [aKind,bKind,own,peer] of [['single','single',1,1],['couple','couple',2,2]]) {
+      await role('service_role');
+      const connected = await scalar("SELECT to_regclass('public.conversations') IS NOT NULL");
+      const profileFields=kind=>connected ? `profile_type='${kind}'` : `profile_type='${kind}', display_name=${kind==='single'?"'Test individual'":'NULL'}, couple_name=${kind==='couple'?"'Test couple'":'NULL'}`;
+      await db.exec(`UPDATE profiles SET ${profileFields(aKind)} WHERE id='${a}'; UPDATE profiles SET ${profileFields(bKind)} WHERE id='${b}'`);
+      await role('authenticated',a);
+      assert.equal((await queue(ta,'join')).state,'waiting');
+      await role('authenticated',b);
+      const invite=await queue(tb,'join');
+      assert.equal(invite.own_count,peer); assert.equal(invite.peer_count,own);
+      assert.equal(await scalar(`SELECT vero_turn_access('${invite.room}')`),'denied');
+      if (own===2) assert.equal((await queue(tb,'accept')).accepted,false);
+      assert.equal((await queue(tb,'accept',`participants-confirmed:${peer}:${own}`)).accepted,true);
+      await role('authenticated',a);
+      assert.equal((await queue(ta,'poll')).own_count,own);
+      assert.equal((await queue(ta,'accept',`participants-confirmed:${own}:${peer}`)).state,'ready');
+      assert.equal(await scalar(`SELECT vero_turn_access('${invite.room}')`),'allowed');
+      assert.equal((await queue(ta,'leave')).state,'ended');
+    }
+  } finally { await db.exec('ROLLBACK; RESET ROLE'); }
+  console.log('Live participant counts: 1:1, 1:2, 2:1, 2:2, explicit consent and TURN gate passed.');
+
 }

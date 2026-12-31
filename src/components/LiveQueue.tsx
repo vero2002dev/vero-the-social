@@ -12,10 +12,25 @@ type QueueResult = {
   state: 'waiting' | 'offer' | 'ready' | 'ended' | 'busy' | 'limit';
   room?: string;
   name?: string;
+  own_count?: 1 | 2;
+  peer_count?: 1 | 2;
   accepted?: boolean;
   initiator?: boolean;
 };
 type Action = 'join' | 'poll' | 'accept' | 'leave' | 'pass' | 'block' | 'report';
+
+// Key this component by invitation room so consent never carries to a new encounter.
+function InviteConsent({ own, peer, working, onAccept }: { own: 1 | 2; peer: 1 | 2; working: boolean; onAccept: (reason: string) => void }) {
+  const t = useT();
+  const [confirmed, setConfirmed] = useState(false);
+  return <div className="grid gap-3">
+    {own === 2 && <label className="flex items-start gap-3 rounded-xl border border-white/15 p-3 text-left text-sm">
+      <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-lime-300" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
+      <span>{t("Somos as duas pessoas do perfil, estamos juntas na mesma câmara e ambas queremos participar.")}</span>
+    </label>}
+    <button className="vero-button vero-button-primary" disabled={working || (own===2 && !confirmed)} onClick={()=>onAccept(`participants-confirmed:${own}:${peer}`)}>{t("Aceitar convite")}</button>
+  </div>;
+}
 
 export default function LiveQueue() {
   const t=useT();
@@ -106,6 +121,7 @@ export default function LiveQueue() {
       className="w-full rounded border border-white/25 bg-black p-2" value={reason} onChange={e=>setReason(e.target.value)}/>
     <button className="vero-link" disabled={working||!reason.trim()} onClick={()=>act('report',reason)}>{t("Denunciar e bloquear")}</button>
   </details>;
+  const countsKnown = (session?.own_count===1 || session?.own_count===2) && (session?.peer_count===1 || session?.peer_count===2);
   const active = session && ['waiting', 'offer', 'ready'].includes(session.state);
   return (
     <section className="vero-live-card">
@@ -119,12 +135,17 @@ export default function LiveQueue() {
       {session?.state==='waiting' && <p role="status" className="vero-wait-status"><LoaderCircle size={20} className="animate-spin"/> {t("À procura de alguém disponível…")}</p>}
       {(session?.state==='offer'||session?.state==='ready') && <>
         <h3 className="text-xl font-bold">{session.name}</h3>
+        {countsKnown ? <div className="flex items-center justify-center gap-2 text-sm text-neutral-300">
+          <span className="rounded-full border border-white/15 px-3 py-1 font-bold text-white">{session.own_count}:{session.peer_count}</span>
+          <span>{t(session.own_count===2 ? session.peer_count===2 ? "Casal com casal" : "Casal com individual" : session.peer_count===2 ? "Individual com casal" : "Individual com individual")}</span>
+        </div> : <p role="alert">{t("Não foi possível confirmar os participantes desta chamada.")}</p>}
+        {countsKnown && (session.own_count===2 || session.peer_count===2) && <p className="text-sm text-neutral-300">{t("Cada casal participa junto na mesma câmara. Só as pessoas do perfil podem aparecer.")}</p>}
         {session.state==='offer' && <>
-          <p role="status">{session.accepted? t("À espera que a outra pessoa aceite…"): t("Queres conversar por vídeo com esta pessoa?")}</p>
-          {!session.accepted && <button className="vero-button vero-button-primary" disabled={working} onClick={()=>act('accept')}>{t("Aceitar convite")}</button>}
+          <p role="status">{session.accepted? t("À espera que a outra pessoa aceite…"): t("Queres aceitar esta videochamada?")}</p>
+          {!session.accepted && countsKnown && <InviteConsent key={session.room} own={session.own_count!} peer={session.peer_count!} working={working} onAccept={reason=>act('accept',reason)}/>}
         </>}
-        {session.state==='ready' && session.room && !stopping ? <VideoCall key={session.room} room={session.room}
-          allowStart={session.initiator} onFinish={()=>act('leave')} safetyControls={safety}/> : safety}
+        {session.state==='ready' && session.room && countsKnown && !stopping ? <VideoCall key={session.room} room={session.room}
+          localPeople={session.own_count} remotePeople={session.peer_count} allowStart={session.initiator} onFinish={()=>act('leave')} safetyControls={safety}/> : safety}
         <button className="vero-link" disabled={working} onClick={()=>act('pass')}><SkipForward className="inline" size={18}/> {t("Passar")}</button>
       </>}
       {active && <button className="underline" disabled={working} onClick={()=>act('leave')}>{t("Sair do Live")}</button>}

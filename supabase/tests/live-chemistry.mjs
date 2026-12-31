@@ -4,7 +4,7 @@ export async function testChemistry({db,scalar,role,a,b,outsider}) {
   const ta='31000000-0000-4000-8000-000000000001';
   const tb='31000000-0000-4000-8000-000000000002';
   const token='31000000-0000-4000-8000-000000000003';
-  const queue=(ticket,action)=>scalar(`SELECT vero_live_queue('${ticket}','${action}')`);
+  const queue=(ticket,action)=>scalar(`SELECT vero_live_queue('${ticket}','${action}','${action==='accept'?(ticket===ta?'participants-confirmed:1:2':'participants-confirmed:2:1'):''}')`);
   const signal=(room,action,extra='')=>scalar(`SELECT vero_video_signal('${room}','${action}'${extra})`);
   const chemistry=(viewer,room,action)=>scalar(`SELECT vero_live_chemistry('${viewer}','${room}','${action}')`);
   const denied=async fn=>{
