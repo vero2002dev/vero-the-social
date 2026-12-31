@@ -19,6 +19,7 @@ type ForeignKey<Name extends string, Column extends string, Relation extends str
 export type Database = {
   public: {
     Tables: {
+      vero_verification_challenges: Table<{user_id:string;challenge_id:string;code:string;expires_at:string},'user_id'|'challenge_id'|'code'|'expires_at'>;
       vero_discovery_settings: Table<{
         user_id: string;
         birth_date: string | null;
@@ -82,6 +83,9 @@ export type Database = {
         selfie_url: string;
         proof_url: string;
         profile_photo_path: string | null;
+        liveness_path?: string | null;
+        liveness_mime?: 'video/mp4'|'video/webm'|null;
+        challenge_code?: string;
         submitted_profile_type: Database['public']['Enums']['profile_type'] | null;
         submitted_name: string | null;
         reviewed_by: string | null;
@@ -180,6 +184,8 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      vero_issue_verification_challenge: { Args: {p_user:string;p_challenge:string;p_code:string};Returns:{id:string;code:string;expires_at:string} };
+      vero_submit_live_identity: { Args: {p_user:string;p_request:string;p_profile_type:'single'|'couple';p_name:string;p_challenge:string;p_mime:'video/mp4'|'video/webm'};Returns:undefined };
       vero_admin_overview: { Args: { p_actor:string }; Returns: Record<string,number> };
       vero_admin_report_list: { Args: { p_actor:string; p_reviewed:boolean; p_before?:string }; Returns: Array<{
         id:string;reporter_name:string;reported_name:string;reported_id:string;reason:string;details:string|null;

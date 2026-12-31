@@ -112,7 +112,7 @@ for (const name of (await readdir(path)).filter(n => n.endsWith('.sql')).sort())
 }
 await db.exec(`
   INSERT INTO storage.objects VALUES ${[[a,ra],[b,rb],[a,retry]].flatMap(([u,r]) =>
-    ['profile','selfie','proof'].map(f => `('identity-evidence','${u}/${r}/${f}.jpg')`)).join(',')};
+    ['profile','selfie','proof'].map(f => `('identity-evidence','${u}/${r}/${f}.jpg')`).concat(`('identity-liveness','${u}/${r}/liveness.webm')`)).join(',')};
 `);
 await role('authenticated', a);
 assert.equal(await scalar('SELECT count(*)::int FROM storage.objects'), 0);
@@ -123,9 +123,27 @@ await assert.rejects(db.exec(`SELECT submit_identity_verification('${a}','${ra}'
 
 await role('service_role');
 await db.exec(`SELECT submit_identity_verification('${a}','${retry}','single','Alex')`);
+assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${retry}',true)`),false,'legacy photo-only request cannot be approved');
 assert.equal(await scalar(`SELECT review_identity_verification('${admin}','${retry}',false)`), true);
-await db.exec(`SELECT submit_identity_verification('${a}','${ra}','single','Alex')`);
-await db.exec(`SELECT submit_identity_verification('${b}','${rb}','couple','Bea e Chris')`);
+const ca='30000000-0000-4000-8000-000000000001',cb='30000000-0000-4000-8000-000000000002';
+const issued=await scalar(`SELECT vero_issue_verification_challenge('${a}','${ca}','123456')`);
+assert.equal(issued.code,'123456');
+assert.equal((await scalar(`SELECT vero_issue_verification_challenge('${a}','${cb}','654321')`)).id,ca);
+await assert.rejects(db.exec(`SELECT vero_submit_live_identity('${a}','${ra}','single','Alex','${cb}','video/webm')`),{code:'22023'});
+await db.exec(`UPDATE vero_verification_challenges SET expires_at=now()-interval '1 second' WHERE user_id='${a}'`);
+await assert.rejects(db.exec(`SELECT vero_submit_live_identity('${a}','${ra}','single','Alex','${ca}','video/webm')`),{code:'22023'});
+await db.exec(`SELECT vero_issue_verification_challenge('${a}','${ca}','123456')`);
+await db.exec(`SELECT vero_submit_live_identity('${a}','${ra}','single','Alex','${ca}','video/webm')`);
+assert.equal(await scalar(`SELECT count(*)::int FROM vero_verification_challenges WHERE user_id='${a}'`),0);
+await assert.rejects(db.exec(`SELECT vero_submit_live_identity('${a}','${retry}','single','Alex','${ca}','video/webm')`),{code:'22023'});
+await db.exec(`SELECT vero_issue_verification_challenge('${b}','${cb}','654321')`);
+await db.exec(`SELECT vero_submit_live_identity('${b}','${rb}','couple','Bea e Chris','${cb}','video/webm')`);
+await role('authenticated',a);
+await assert.rejects(db.exec(`SELECT vero_issue_verification_challenge('${a}','${ca}','123456')`),{code:'42501'});
+await assert.rejects(db.exec("SELECT * FROM vero_verification_challenges"),{code:'42501'});
+assert.equal(await scalar("SELECT count(*)::int FROM storage.objects WHERE bucket_id='identity-liveness'"),0);
+console.log('Verification challenge: expiry, replay, ownership, private video and legacy approval protection passed.');
+await role('service_role');
 assert.equal(await scalar(`SELECT status FROM verification_requests WHERE id='${legacy}'`), 'pending');
 assert.equal(await scalar(`SELECT verification_status FROM profiles WHERE id='${b}'`), 'approved');
 await role('authenticated', a);

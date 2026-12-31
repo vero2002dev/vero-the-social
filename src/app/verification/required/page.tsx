@@ -2,10 +2,12 @@ import { appHome, usesConnectedSchema, verifiedProfileStatus } from '@/lib/supab
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import LivenessForm from './LivenessForm';
 import { verificationNoticeUrl } from '@/lib/supabase/identity-verification';
 
 const fieldClass = 'mt-1 block w-full rounded-lg border border-white/20 bg-black p-2';
 const messages = {
+  challenge: 'O vídeo ou código não é válido ou expirou. Gera um novo código e grava novamente.',
   invalid: 'Confirma os campos e escolhe três imagens JPG, PNG ou WebP, cada uma até 1,3 MB.',
   unavailable: 'O envio não foi confirmado. Atualiza esta página antes de tentares novamente.',
 };
@@ -58,6 +60,7 @@ export default async function VerificationRequiredPage({
   else if (pending.data?.length) status = 'O teu pedido está em análise. Volta aqui para consultar o estado.';
   else if (!notice) status = 'O envio de pedidos de verificação está temporariamente indisponível.';
 
+  const Form=connected?LivenessForm:LegacyForm;
   return (
     <main className="mx-auto min-h-screen max-w-lg space-y-6 p-6 text-white">
       <h1 className="text-2xl font-bold">Verificação de identidade e maioridade</h1>
@@ -70,8 +73,8 @@ export default async function VerificationRequiredPage({
           <p>Cobre o número, o código QR e os restantes dados do documento. Deixa visíveis a fotografia, o nome e a data de nascimento.</p>
           {result && Object.hasOwn(messages, result) &&
             <p role="alert">{messages[result as keyof typeof messages]}</p>}
-          <p className="text-sm text-slate-300">Usa imagens JPG, PNG ou WebP, até 1,3 MB cada.</p>
-          <form action="/api/verification/submit" method="POST" encType="multipart/form-data" className="space-y-4">
+          <p className="text-sm text-slate-300">{connected?'Usa imagens JPG, PNG ou WebP legíveis. O tamanho será reduzido no teu dispositivo.':'Usa imagens JPG, PNG ou WebP, até 1,3 MB cada.'}</p>
+          <Form>
             <label className="block">Nome a apresentar no VERO
               <input name="name" className={fieldClass} required minLength={2} maxLength={60} />
             </label>
@@ -95,8 +98,7 @@ export default async function VerificationRequiredPage({
               <span>Confirmo que todas as pessoas neste perfil têm pelo menos 18 anos e autorizaram o envio.</span>
             </label>
             {notice && <a className="underline" href={notice}>Consultar o aviso de privacidade da verificação</a>}
-            <button type="submit" className="block w-full rounded-lg bg-white py-3 font-semibold text-black">Enviar pedido</button>
-          </form>
+          </Form>
         </>
       )}
       <Link href={appHome()} className="block underline">Consultar acesso ao VERO</Link>
@@ -105,4 +107,8 @@ export default async function VerificationRequiredPage({
       </form>
     </main>
   );
+}
+
+function LegacyForm({children}:{children:React.ReactNode}){
+  return <form action="/api/verification/submit" method="POST" encType="multipart/form-data" className="space-y-4">{children}<button type="submit" className="block w-full rounded-lg bg-white py-3 font-semibold text-black">Enviar pedido</button></form>;
 }

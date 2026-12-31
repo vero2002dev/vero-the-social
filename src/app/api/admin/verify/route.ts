@@ -1,6 +1,7 @@
+import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
 import { NextResponse } from 'next/server';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
-import { evidenceBucket, evidencePath, isSameOrigin, isUuid } from '@/lib/supabase/identity-verification';
+import { evidenceBucket, evidencePath, isSameOrigin, isUuid, livenessBucket, livenessPath } from '@/lib/supabase/identity-verification';
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return new Response(null, { status: 403 });
@@ -21,6 +22,12 @@ export async function POST(request: Request) {
   }
 
   const service = createServiceClient();
+  const connected=usesConnectedSchema();
+  if(connected&&action==='approve'&&form.get('confirmed_liveness')!=='yes'){
+    // Cleanup retry is allowed only after a previously approved decision.
+    const {data:existing}=await service.from('verification_requests').select('status').eq('id',id).maybeSingle();
+    if(existing?.status!=='approved')return new Response(null,{status:400});
+  }
   const { data, error } = await service.rpc('review_identity_verification', {
     p_reviewer: user.id, p_request: id, p_approve: action === 'approve',
   });
@@ -36,7 +43,16 @@ export async function POST(request: Request) {
     const paths = [evidencePath(review.user_id, id, 'selfie'), evidencePath(review.user_id, id, 'proof')];
     if (expectedStatus === 'rejected') paths.push(evidencePath(review.user_id, id, 'profile'));
     const { error: cleanupFailed } = await service.storage.from(evidenceBucket).remove(paths);
-    if (cleanupFailed) {
+    let liveCleanupFailed=false;
+    if(connected){
+      const {data:live,error:liveError}=await service.from('verification_requests').select('liveness_mime,liveness_path').eq('id',id).maybeSingle();
+      if(liveError)liveCleanupFailed=true;
+      else if(live?.liveness_mime&&live.liveness_path===livenessPath(review.user_id,id,live.liveness_mime)){
+        const {error}=await service.storage.from(livenessBucket).remove([live.liveness_path]);
+        liveCleanupFailed=!!error;
+      }
+    }
+    if (cleanupFailed||liveCleanupFailed) {
       const url = new URL('/admin/verify', request.url);
       url.searchParams.set('cleanup', id);
       url.searchParams.set('action', action);

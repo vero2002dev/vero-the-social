@@ -48,3 +48,24 @@ export function verificationNoticeUrl() {
     return null;
   }
 }
+
+export const livenessBucket='identity-liveness';
+export type LivenessMime='video/mp4'|'video/webm';
+export function livenessPath(userId:string,requestId:string,mime:LivenessMime){
+  return `${userId}/${requestId}/liveness.${mime==='video/mp4'?'mp4':'webm'}`;
+}
+
+export function livenessResponse(file:Blob,mime:LivenessMime,range:string|null){
+  const headers:Record<string,string>={'Content-Type':mime,'Cache-Control':'private, no-store',
+    'X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','Accept-Ranges':'bytes',
+    'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
+  if(range){
+    const match=/^bytes=(\d+)-(\d*)$/.exec(range);
+    const start=match?Number(match[1]):-1, end=match&&match[2]?Math.min(Number(match[2]),file.size-1):file.size-1;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=file.size||end<start){
+      return new Response(null,{status:416,headers:{...headers,'Content-Range':`bytes */${file.size}`}});
+    }
+    return new Response(file.slice(start,end+1),{status:206,headers:{...headers,'Content-Range':`bytes ${start}-${end}/${file.size}`,'Content-Length':String(end-start+1)}});
+  }
+  return new Response(file,{headers:{...headers,'Content-Length':String(file.size)}});
+}
