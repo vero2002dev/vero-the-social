@@ -79,7 +79,7 @@ export async function middleware(request: NextRequest) {
   if (user && isAdminArea) {
     const { data: isAdmin } = await supabase.rpc('is_admin');
     if (!isAdmin) return redirectTo(appHome());
-    if (usesConnectedSchema() && pathname !== '/admin/verify') return redirectTo('/admin/verify');
+    if (usesConnectedSchema() && !['/admin','/admin/verify','/admin/reports'].includes(pathname)) return redirectTo('/admin');
   }
 
   return supabaseResponse;

@@ -37,7 +37,7 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
     <div className="vero-settings">
       <VeroSetting href="/app/filters" icon={<SlidersHorizontal size={20}/>}>{t("Perfil de descoberta")}</VeroSetting>
       <VeroSetting href="/app/premium" icon={<Crown size={20}/>}>VERO Premium</VeroSetting>
-      {admin.data === true && <VeroSetting href="/admin/verify" icon={<ShieldCheck size={20}/>}>{t("Painel de administração")}</VeroSetting>}
+      {admin.data === true && <VeroSetting href="/admin" icon={<ShieldCheck size={20}/>}>{t("Painel de administração")}</VeroSetting>}
       <div className="vero-language-row"><LanguagePicker/></div>
       <form action={signOutConnect}><button className="vero-setting vero-logout"><LogOut size={20}/><span>{t("Sair da conta")}</span><ChevronRight size={16}/></button></form>
     </div>

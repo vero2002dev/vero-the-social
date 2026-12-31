@@ -180,6 +180,12 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      vero_admin_overview: { Args: { p_actor:string }; Returns: Record<string,number> };
+      vero_admin_report_list: { Args: { p_actor:string; p_reviewed:boolean; p_before?:string }; Returns: Array<{
+        id:string;reporter_name:string;reported_name:string;reported_id:string;reason:string;details:string|null;
+        decision:'dismiss'|'suspend'|null;note:string|null;reviewed_at:string|null;suspended:boolean;protected_admin:boolean;
+      }> };
+      vero_admin_review_report: { Args: { p_actor:string;p_report:string;p_decision:string;p_note:string }; Returns: 'saved'|'reviewed'|'protected'|'invalid'|'missing' };
       vero_turn_access: { Args: { p_room: string }; Returns: "allowed" | "denied" | "limited" };
       vero_plan_status: { Args: Record<never, never>; Returns: { plan: "free" | "premium"; limit: number | null; used: number; remaining: number | null; active_until: string | null; reset_at: string } };
       vero_live_chemistry: { Args: { p_viewer: string; p_room: string; p_action: string }; Returns: { state: "unavailable" | "available" | "waiting" | "declined" | "match"; room?: string } };
