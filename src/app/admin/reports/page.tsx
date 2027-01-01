@@ -1,16 +1,38 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { createServiceClient } from "@/lib/supabase/server";
+import { requireAdmin, validReportId } from '@/lib/supabase/admin-user';
+import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
+import Link from 'next/link';
 
-export default async function AdminReportsPage() {
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: { getAll() { return cookieStore.getAll() }, setAll() { } },
-        }
-    );
+export default async function AdminReportsPage({searchParams}:{searchParams:Promise<{view?:string;before?:string;result?:string}>}) {
+    const {db:supabase,user}=await requireAdmin();
+    const params=await searchParams;
+    if(usesConnectedSchema()){
+      const reviewed=params.view==='reviewed';
+      const before=validReportId(params.before)?params.before:undefined;
+      const {data,error}=await createServiceClient().rpc('vero_admin_report_list',{p_actor:user.id,p_reviewed:reviewed,p_before:before});
+      const reports=data?.slice(0,30)||[];
+      const messages:Record<string,string>={saved:'Decisão registada.',reviewed:'Esta denúncia já foi revista.',protected:'Não é possível suspender uma conta administrativa.',invalid:'Confirma a decisão e escreve um motivo válido.',missing:'Denúncia ou perfil indisponível.',error:'Não foi possível guardar a decisão.'};
+      return <section className="va-page">
+        <header className="va-heading"><div><h1>Denúncias</h1><p>Revisão manual de segurança da comunidade.</p></div></header>
+        <nav className="va-tabs" aria-label="Estado das denúncias"><Link href="/admin/reports" aria-current={!reviewed?'page':undefined}>Por rever</Link><Link href="/admin/reports?view=reviewed" aria-current={reviewed?'page':undefined}>Revistas</Link></nav>
+        {params.result&&Object.prototype.hasOwnProperty.call(messages,params.result)&&<p role={params.result==='saved'?'status':'alert'} className="va-alert">{messages[params.result]}</p>}
+        {error?<p role="alert" className="va-alert">Não foi possível carregar as denúncias.</p>:reports.length===0?<div className="va-empty"><h2>{reviewed?'Não há decisões registadas.':'Não há denúncias por rever.'}</h2></div>:
+        <div className="va-list">{reports.map(r=><article className="va-report" key={r.id}>
+          <div className="va-report-head"><div><span className="va-note">Denúncia #{r.id}</span><h2>{r.reported_name}</h2></div><span className="va-status">{r.decision==='suspend'?'Suspensão':r.decision==='dismiss'?'Arquivada':r.suspended?'Conta já suspensa':'Por rever'}</span></div>
+          <dl className="va-details"><div><dt>Denunciante</dt><dd>{r.reporter_name}</dd></div><div><dt>Perfil denunciado (ID)</dt><dd className="va-id">{r.reported_id}</dd></div><div><dt>Motivo</dt><dd>{r.reason}</dd></div>{r.details&&<div><dt>Detalhes</dt><dd>{r.details}</dd></div>}</dl>
+          {r.decision?<div className="va-decision"><h3>Decisão registada</h3><p>{r.note}</p><small>{r.reviewed_at?new Intl.DateTimeFormat('pt-PT',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Lisbon'}).format(new Date(r.reviewed_at)):''}</small></div>:
+          <form method="POST" action="/api/admin/reports" className="va-review-form">
+            <input type="hidden" name="id" value={r.id}/>
+            <label>Justificação da decisão<textarea name="note" maxLength={500} required rows={3} placeholder="Motivo da decisão de moderação"/></label>
+            <label>Decisão<select name="action" required defaultValue=""><option value="" disabled>Escolher decisão</option><option value="dismiss">Arquivar sem suspender</option>{!r.protected_admin&&<option value="suspend">Suspender acesso à VERO</option>}</select></label>
+            {r.protected_admin&&<p className="va-note">Conta administrativa protegida contra suspensão.</p>}
+            <label className="va-confirm"><input type="checkbox" name="confirmed" value="yes" required/>Confirmo que revi a denúncia e a decisão.</label>
+            <button type="submit" className="va-primary">Registar decisão</button>
+          </form>}
+        </article>)}</div>}
+        <div className="va-pagination">{before&&<Link className="va-secondary" href={reviewed?'/admin/reports?view=reviewed':'/admin/reports'}>Voltar ao início</Link>}{data&&data.length>30&&<Link className="va-secondary" href={'/admin/reports?view='+(reviewed?'reviewed':'pending')+'&before='+reports[reports.length-1].id}>Mais denúncias →</Link>}</div>
+      </section>;
+    }
 
     // Fetch Reports with Reporter and Reported Profile details
     const { data: reports } = await supabase

@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { appHome, usesConnectedSchema, verifiedProfileStatus } from '@/lib/supabase/schema-mode';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
@@ -36,89 +37,49 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Public routes (no auth required)
-  const publicRoutes = ['/', '/auth/login', '/auth/signup'];
-  const isPublicRoute = publicRoutes.includes(pathname);
+  const isApp = pathname === '/app' || pathname.startsWith('/app/');
+  const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/');
+  const isProtected = isApp || isAdminArea || pathname.startsWith('/onboarding/') ||
+    pathname.startsWith('/verification/');
 
-  // Auth routes (logged in users should not access)
-  const authRoutes = ['/auth/login', '/auth/signup'];
-  const isAuthRoute = authRoutes.includes(pathname);
+  const redirectTo = (path: string) => {
+    const response = NextResponse.redirect(new URL(path, request.url));
+    for (const cookie of supabaseResponse.cookies.getAll()) response.cookies.set(cookie);
+    return response;
+  };
 
-  // Protected routes (require authentication)
-  const isProtectedRoute =
-    pathname.startsWith('/onboarding') ||
-    pathname.startsWith('/verification') ||
-    pathname.startsWith('/app') ||
-    pathname.startsWith('/admin');
+  if (!user && isProtected) return redirectTo('/auth/login');
+  if (user && ['/auth/login', '/auth/signup'].includes(pathname)) return redirectTo(appHome());
 
-  // Redirect logged-out users from protected routes to login
-  if (!user && isProtectedRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/auth/login';
-    url.searchParams.set('redirect', pathname);
-    return NextResponse.redirect(url);
+  if (user && isApp) {
+    const { data: profile } = await supabase.from('profiles')
+      .select('verification_status, identity_verified_at, terms_accepted_at')
+      .eq('id', user.id).maybeSingle();
+
+    if (profile && !profile.terms_accepted_at) return redirectTo('/onboarding/terms');
+    const approved = profile?.verification_status === verifiedProfileStatus() && !!profile.identity_verified_at;
+    // The test entitlement exists only in the isolated staging database, and
+    // must pass both its database gate and the authenticated admin check.
+    if (usesConnectedSchema()) {
+      const { data: verified, error } = await supabase.rpc('is_verified', { profile_id: user.id });
+      if (error || verified !== true) return redirectTo('/verification/required');
+      if (!approved) {
+        const staging = process.env.NEXT_PUBLIC_VERO_DEPLOY_CHANNEL === 'staging' &&
+          process.env.NEXT_PUBLIC_SUPABASE_URL === 'https://niyratbbfustnustjaqn.supabase.co';
+        if (!staging || !user.email_confirmed_at || !profile?.terms_accepted_at || profile.verification_status !== 'pending') return redirectTo('/verification/required');
+        const { data: admin, error: adminError } = await supabase.rpc('is_admin');
+        if (adminError || admin !== true) return redirectTo('/verification/required');
+      }
+    } else if (!approved) return redirectTo('/verification/required');
+    if (usesConnectedSchema() && pathname !== '/app/live' && pathname !== '/app/premium' && pathname !== '/app/filters' && pathname !== '/app/connect' && !pathname.startsWith('/app/connect/')) {
+      return redirectTo(appHome());
+    }
   }
 
-  // Redirect logged-in users from auth routes to app
-  if (user && isAuthRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/app/intent';
-    return NextResponse.redirect(url);
-  }
-
-  // Verification gate: check if user is verified before accessing app
-  if (user && pathname.startsWith('/app')) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('verification_status, terms_accepted_at')
-      .eq('id', user.id)
-      .single();
-
-    // Check if user is admin
+  if (user && isAdminArea) {
     const { data: isAdmin } = await supabase.rpc('is_admin');
-
-    // NUCLEAR OPTION: Hardcoded Admin Bypass
-    // This ensures the owner can ALWAYS access, even if DB is broken
-    const isHardcodedAdmin = user.email === 'jorge.pinto.correia1@gmail.com';
-
-    // 1. Terms Gate: If terms not accepted, redirect to terms page
-    // (Allow access to terms page itself)
-    if (
-      profile &&
-      !profile.terms_accepted_at &&
-      !pathname.startsWith('/onboarding/terms') &&
-      !pathname.startsWith('/auth')
-    ) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/onboarding/terms';
-      return NextResponse.redirect(url);
-    }
-
-    // 2. Verification Gate: If not verified AND not admin, redirect to verification required
-    if (
-      profile &&
-      profile.verification_status !== 'verified' &&
-      !pathname.startsWith('/verification') &&
-      !isAdmin &&
-      !isHardcodedAdmin &&
-      // Ensure we don't block the Terms page
-      !pathname.startsWith('/onboarding/terms')
-    ) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/verification/required';
-      return NextResponse.redirect(url);
-    }
-  }
-
-  // Admin gate: check if user is admin before accessing admin routes
-  if (user && pathname.startsWith('/admin')) {
-    const { data: isAdmin } = await supabase.rpc('is_admin');
-
-    if (!isAdmin) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/app/intent';
-      return NextResponse.redirect(url);
-    }
+    if (!isAdmin) return redirectTo(appHome());
+    if (usesConnectedSchema() && !['/admin','/admin/verify','/admin/reports'].includes(pathname)) return redirectTo('/admin');
   }
 
   return supabaseResponse;
@@ -136,3 +97,4 @@ export const config = {
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };
+

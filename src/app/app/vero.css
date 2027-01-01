@@ -1,0 +1,192 @@
+@font-face{font-family:VeroDM;src:url('../../../vero-live/dist/fonts/DMSans_400Regular.ttf')}
+@font-face{font-family:VeroDM;src:url('../../../vero-live/dist/fonts/DMSans_700Bold.ttf');font-weight:700}
+@font-face{font-family:VeroMan;src:url('../../../vero-live/dist/fonts/Manrope_700Bold.ttf');font-weight:700}
+.vero-shell{--lime:#d2ff54;--hot:#ff3974;color:#fff;color-scheme:dark;font:16px/1.4 VeroDM,sans-serif;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse 42% 73% at 45% 56%,#65302d62,transparent),radial-gradient(ellipse 34% 64% at 59% 54%,#43336744,transparent),#0b0b0e}
+.vero-nav{height:78px;display:flex;align-items:center;justify-content:center;gap:34px;position:relative;flex-shrink:0}
+.vero-nav a{display:flex;align-items:center;gap:9px;font-weight:700;color:#adaeb7;height:100%;position:relative}
+.vero-nav a[aria-current]{color:var(--lime)}
+.vero-nav a[aria-current]:after{content:'';position:absolute;bottom:8px;left:calc(50% - 13px);width:26px;height:3px;border-radius:4px;background:var(--lime)}
+.vero-nav .vero-brand{position:absolute;left:4vw;color:white;font:700 38px VeroMan;letter-spacing:-2.7px;gap:6px}
+.vero-brand img{width:33px}.vero-nav [data-tab=Perfil]{position:absolute;right:4vw}.vero-nav [data-tab=Perfil] span{position:absolute;clip-path:inset(100%)}
+
+
+.vero-stage{flex:1;min-height:0;display:grid;place-items:center;grid-template:100% / 100%;padding:12px 0 28px}
+.vero-screen{width:min(94vw,calc((100dvh - 118px)*.63),556px);min-width:min(91vw,385px);height:100%;position:relative;border-radius:29px;display:flex;flex-direction:column;overflow:hidden;background:#17171d;box-shadow:0 16px 70px #0005,0 1px 0 1px #ffffff12}
+.vero-panel{height:100%;overflow:auto;padding:26px 22px}.vero-panel h1{font-size:26px;letter-spacing:-.043em;font-weight:700;margin-bottom:20px}
+.vero-panel h2{font-weight:700}.vero-panel p{color:#babac4}.vero-link{display:block;color:var(--lime);font-weight:700;margin:12px 0}
+.vero-person{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #ffffff19}.vero-person img{width:46px;height:46px;object-fit:cover;border-radius:50%}
+.vero-card{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;background:#242427}
+.vero-card-photo,.vero-card:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.vero-card:after{content:'';z-index:-1;background:linear-gradient(180deg,#0b060855,transparent 35%,#09070beb)}
+.vero-card-copy{position:absolute;bottom:9%;left:5%;right:24%}.vero-card-copy h1,.vero-card-copy h2{font:bold clamp(28px,6vw,42px)/1.08 VeroMan;letter-spacing:-.043em}
+.vero-card-actions{position:absolute;right:5%;bottom:10%;display:grid;gap:16px}.vero-card-actions button{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:bold}
+.vero-card-actions svg,.vero-call .call-end{box-sizing:content-box;padding:13px;border-radius:50%;background:#ffffff20}
+.vero-card-actions .like{color:white;background:var(--hot)}.vero-card-actions .skip{color:#171717;background:var(--lime)}
+.vero-call.active{position:absolute;inset:0;z-index:25;background:#17171d;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:24px;gap:10px}
+.vero-call.active .streams{position:absolute;inset:0;z-index:0}.vero-call.active .remote{width:100%;height:100%;object-fit:cover}.vero-call.active .self{position:absolute;right:5%;top:10%;width:23%;border-radius:16px;border:1px solid #ffffff90}
+.vero-call.active button,.vero-call.active p{z-index:1}.vero-call.active .call-end{background:#df3654;padding:10px 24px;font-weight:bold}
+.vero-shell :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(min-width:701px) and (max-width:980px){.vero-nav{gap:16px}}
+@media(max-width:700px){.vero-shell{flex-direction:column-reverse}.vero-nav{height:calc(65px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);gap:0;background:#0c0c10}
+.vero-nav .vero-brand{display:none}.vero-nav a[data-tab]{position:static;flex:1;flex-direction:column;justify-content:center;gap:4px;font-size:12px;border:0;height:100%;padding:0}
+.vero-nav a[aria-current]:after{display:none}.vero-nav [data-tab=Perfil] span{position:static;clip-path:none}
+
+.vero-stage{padding:0}.vero-screen{width:100%;min-width:0;border-radius:0}.vero-panel{padding:calc(22px + env(safe-area-inset-top,0px)) 19px 19px}}
+.vero-screen{--primary:76 100% 66%}
+.vero-screen .text-primary{color:var(--lime)}
+.vero-screen .bg-primary{background:var(--lime);color:#141414}
+.vero-vertical-deck{touch-action:pan-x}
+.vero-intro-video{object-fit:cover}
+.vero-discover-tools{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:5%;right:5%;display:flex;align-items:center;gap:8px;z-index:3}
+.vero-intro-label{display:flex;align-items:center;gap:7px;margin-right:auto;background:#18151e90;border:1px solid #ffffff25;border-radius:20px;padding:7px 10px;font-size:12px}
+.vero-discover-tools button{border-radius:50%;width:43px;height:43px;background:#18151e90;border:1px solid #ffffff25;display:grid;place-items:center}
+
+.vero-filter-form{display:grid;gap:16px;margin:12px 0}
+.vero-filter-form legend{font-weight:700;margin-bottom:12px}
+.vero-filter-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vero-filter-options label{position:relative;cursor:pointer}
+.vero-filter-options input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.vero-filter-options span{display:grid;place-items:center;min-height:44px;padding:8px 4px;border-radius:12px;border:1px solid #ffffff25;font-weight:700;font-size:13px;text-align:center}
+.vero-filter-options input:checked+span{background:var(--lime);color:#141414;border-color:var(--lime)}
+.vero-filter-options input:focus-visible+span{outline:2px solid var(--lime);outline-offset:3px}
+.vero-filter-apply{background:var(--lime);color:#141414;padding:13px;border-radius:100px;font-weight:700}
+.vero-panel .vero-filter-note{font-size:13px;line-height:1.55}
+
+.vero-filter-page .vero-filter-form{gap:20px}
+.vero-filter-group{display:grid;gap:12px;padding:14px;border:1px solid #ffffff19;border-radius:16px;min-width:0}
+.vero-filter-form .vero-filter-group legend{padding:0 6px;margin:0;font-size:17px}
+.vero-filter-label{display:grid;gap:6px;color:#ddd;font-size:14px;min-width:0}
+.vero-filter-label input,.vero-filter-label select,.vero-filter-search input{width:100%;min-width:0;padding:10px 12px;border:1px solid #ffffff26;border-radius:10px;background:#111116;color:#fff;min-height:44px}
+.vero-form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vero-filter-search{display:flex;align-items:center;gap:7px}
+.vero-country-list{max-height:210px;overflow:auto;display:grid;gap:4px;padding-right:2px}
+.vero-country-list button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:9px 10px;border-radius:8px;background:#ffffff0b}
+.vero-country-list button[aria-pressed=true]{color:var(--lime);background:#d2ff5416}
+.vero-inline-button{color:var(--lime);font-weight:700;font-size:12px}
+.vero-filter-status{padding:10px;border:1px solid #ffffff25;border-radius:10px}
+.vero-premium{display:grid;align-content:start;gap:14px}
+.vero-premium h1{margin-bottom:0}
+.vero-premium .vero-premium-plan{border-color:var(--lime);background:#d2ff540c}
+
+/* VERO V4 integration: one mobile-first visual system for real app routes. */
+.vero-shell{--surface:#151518;--surface-raised:#202024;--line:#ffffff16;--muted:#a1a1aa;--lime:#d2ff54;--hot:#ff3974;background:#09090b}
+.vero-screen{background:#101012;box-shadow:0 12px 60px #0006,0 0 0 1px var(--line)}
+.vero-panel{padding:26px 24px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.vero-page-header{display:flex;flex-direction:column;gap:14px;margin:0 0 22px}
+.vero-page-brand{display:flex;align-items:center;gap:6px;color:#fff;font:700 26px/1 VeroMan,sans-serif;letter-spacing:-1.6px}
+.vero-page-brand img{width:24px;height:24px;object-fit:contain}
+.vero-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vero-panel .vero-heading h1{margin:0;font:700 clamp(29px,8vw,40px)/1.07 VeroMan,sans-serif;letter-spacing:-.055em}
+.vero-icon-button{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#ffffff08;color:#fff}
+.vero-button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 18px;font-weight:700;border-radius:999px;text-align:center;transition:opacity .15s,transform .15s;background:none}
+.vero-button-primary{background:var(--lime);color:#101012;border:1px solid var(--lime)}
+.vero-button-secondary{background:var(--surface-raised);color:white;border:1px solid #ffffff20}
+.vero-button:active,.vero-icon-button:active{transform:scale(.97)}
+.vero-button:disabled{opacity:.5}
+.vero-text-action{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--lime);font-size:14px;min-height:40px}
+.vero-section{margin-top:24px}.vero-section>h2{font-size:18px;margin:0 0 10px}
+.vero-live-card{position:relative;display:grid;gap:12px;text-align:center;padding:18px 18px 20px;overflow:hidden;border:1px solid #ffffff19;border-radius:24px;background:radial-gradient(ellipse at 50% 12%,#d2ff5415 0%,transparent 55%),#171719}
+.vero-live-card>h2{font:700 clamp(23px,6.3vw,31px)/1.1 VeroMan,sans-serif;letter-spacing:-.04em}
+.vero-live-card>p{margin:0;font-size:14px;line-height:1.55}
+.vero-live-visual{min-height:142px;position:relative;display:grid;place-items:center;overflow:hidden}
+.vero-live-orbit{position:absolute;width:136px;height:136px;border:1px solid #d2ff5440;border-radius:50%;box-shadow:0 0 22px #d2ff540c}
+.vero-orbit-inner{width:110px;height:110px;border-color:#d2ff5460}
+.vero-live-symbol{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#d2ff5419;color:var(--lime);border:1px solid #d2ff5480}
+.vero-live-card .vero-live-safety{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#d2d2d5}
+.vero-live-safety svg{flex-shrink:0;color:var(--lime)}
+.vero-live-card .vero-wait-status{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--lime)}
+.vero-live-card .vero-link{margin:2px 0}
+.vero-quick-links{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.vero-quick-links a{display:flex;align-items:center;gap:8px;padding:12px 9px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:60px;font-size:12px;font-weight:700}
+.vero-quick-links a svg:first-child{color:#d8d8dc;flex-shrink:0}
+.vero-quick-links a span{flex:1;min-width:0}
+.vero-quick-links a svg:last-child{color:#888;flex-shrink:0}
+.vero-inline-empty{padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.vero-inline-empty p{font-size:14px}
+.vero-admin-link{color:#babac4;display:flex;align-items:center;gap:7px;min-height:44px;font-size:13px;margin-top:12px}
+.vero-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:25px 15px 40px;min-height:min(480px,65%)}
+.vero-empty .vero-empty-icon{display:grid;place-items:center;width:98px;height:98px;border-radius:50%;background:#ffffff07;border:1px solid var(--line);color:var(--lime);margin-bottom:8px}
+.vero-empty h2{font:700 25px/1.16 VeroMan,sans-serif;letter-spacing:-.04em;max-width:290px}
+.vero-empty p{font-size:15px;max-width:300px;line-height:1.5}
+.vero-empty .vero-button{width:min(100%,290px);margin-top:6px}
+.vero-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex-shrink:0;overflow:hidden;background:#27272c;border:1px solid #ffffff24;color:#b9b9c0}
+.vero-avatar img{height:100%;width:100%;object-fit:cover}
+.vero-avatar-large{width:98px;height:98px;border:2px solid #ffffff40}
+.vero-list{display:grid;gap:7px}
+.vero-list-row{display:flex;gap:12px;align-items:center;padding:12px 13px;border-radius:15px;border:1px solid var(--line);background:var(--surface);min-height:72px}
+.vero-list-row>div:not(.vero-avatar),.vero-list-row>strong{flex:1;min-width:0}
+.vero-list-row h2{font-size:16px;overflow-wrap:anywhere}
+.vero-list-row p{font-size:13px;margin-top:3px}
+.vero-list-row>svg{flex-shrink:0;color:#a1a1aa}
+.vero-pending-match{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.vero-pending-match>div:not(.vero-avatar){flex:1;min-width:0}
+.vero-pending-match h2{font-size:16px}.vero-pending-match p{font-size:13px;margin:4px 0}
+.vero-match-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.vero-match-actions .vero-button{min-height:42px;padding:8px 14px;font-size:13px}
+.vero-profile-hero{display:flex;align-items:center;flex-direction:column;gap:10px;padding:8px 12px 22px;text-align:center}
+.vero-profile-hero h2{font:700 24px VeroMan,sans-serif;letter-spacing:-.04em;overflow-wrap:anywhere}
+.vero-test-label{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#bdbdc6;border:1px solid var(--line);padding:5px 9px;border-radius:999px}
+.vero-profile-video{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:16px}
+.vero-profile-video h2{display:flex;gap:9px;align-items:center;font-size:16px}
+.vero-video-preview{max-height:240px;width:100%;object-fit:contain;background:#000;border-radius:12px}
+.vero-upload-control{display:flex;align-items:center;gap:9px;position:relative;min-height:50px;padding:12px;background:#ffffff08;border:1px dashed #ffffff40;border-radius:12px;cursor:pointer;font-size:14px;font-weight:700}
+.vero-upload-control:focus-within{outline:2px solid var(--lime);outline-offset:3px}
+.vero-file-input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.vero-settings{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.vero-setting{display:flex;align-items:center;gap:11px;width:100%;padding:14px;min-height:55px;text-align:left;border-bottom:1px solid var(--line);color:#fff;font-weight:700;font-size:14px}
+.vero-setting span{flex:1}.vero-setting svg:first-child{color:#d2d2d6;flex-shrink:0}.vero-setting svg:last-child{color:#919198;flex-shrink:0}
+.vero-settings form:last-child .vero-setting{border-bottom:0}
+.vero-language-row{padding:0 14px;border-bottom:1px solid var(--line)}
+.vero-logout{color:#ff879d}.vero-logout svg:first-child{color:#ff879d}
+.vero-card-fallback{position:absolute;inset:0;display:grid;place-items:center;z-index:-2;color:#ffffff40;background:radial-gradient(ellipse at 50% 35%,#3b3b40,#171719)}
+.vero-discover-request{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#111;min-height:46px;padding:10px 15px;font-weight:700;font-size:14px;border-radius:999px;margin-top:12px;max-width:100%}
+.vero-card-copy{bottom:8%;right:22%}.vero-card-actions{right:4%}
+.vero-filter-page .vero-filter-group{background:var(--surface);border-color:#ffffff20;border-radius:18px;padding:16px}
+.vero-filter-form legend{color:#f5f5f5}.vero-filter-options span{background:#ffffff05}
+.vero-filter-form .vero-filter-label input,.vero-filter-label select,.vero-filter-search input{background:#0d0d0f;min-height:48px;font-size:16px}
+.vero-filter-form .vero-filter-apply{min-height:50px}
+.vero-premium{gap:13px}.vero-premium .vero-page-header{margin-bottom:0}
+.vero-premium-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:23px 15px;background:radial-gradient(ellipse at top,#d2ff5420,transparent 70%),var(--surface);border:1px solid #d2ff5438;border-radius:20px}
+.vero-premium-hero svg{color:var(--lime)}.vero-premium-hero h2{font:700 23px/1.2 VeroMan,sans-serif;letter-spacing:-.04em}
+.vero-premium .vero-filter-group{background:var(--surface);padding:16px}
+.vero-premium .vero-premium-plan{background:linear-gradient(145deg,#d2ff5410,#18181a);border-color:#d2ff5470}
+.vero-chat{display:flex;flex:1;min-height:0;flex-direction:column;overflow:auto;padding:16px;gap:12px}
+.vero-chat-header{display:flex;align-items:center;gap:9px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.vero-chat-header h1{flex:1;min-width:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.vero-chat-header .vero-avatar{height:39px;width:39px}
+.vero-message-list{display:flex;flex-direction:column;flex:1;min-height:110px;gap:10px;overflow:auto;margin:0;padding:5px 0}
+.vero-message{max-width:86%;width:fit-content;padding:11px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+.vero-message.mine{align-self:flex-end;background:#e6e6e7;color:#141414;border-bottom-right-radius:4px}
+.vero-message.theirs{align-self:flex-start;background:#262629;color:white;border-bottom-left-radius:4px}
+.vero-composer{display:flex;align-items:center;gap:8px}
+.vero-message-input{flex:1;min-width:0;resize:vertical;max-height:140px;padding:12px;background:var(--surface-raised);border:1px solid var(--line);border-radius:20px;font-size:16px}
+.vero-send{display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;border-radius:50%;background:var(--lime);color:#111}
+.vero-chat-safety{color:#aaa;font-size:13px}.vero-chat-safety summary{display:flex;gap:6px;align-items:center;min-height:40px;cursor:pointer}
+.vero-chat .vero-call:not(.active){border:1px solid var(--line);border-radius:15px;background:#1d1d21;padding:12px}
+.vero-chat .vero-call:not(.active) button{min-height:44px;color:var(--lime);font-weight:700}
+.vero-nav{background:#101012;border-bottom:1px solid #ffffff0f}.vero-nav a{color:#9e9ea6}.vero-nav a[aria-current]{color:#fff}
+@media(min-width:701px){.vero-page-brand{display:none}.vero-screen{width:min(94vw,calc((100dvh - 118px)*.68),590px)}}
+@media(max-width:700px){.vero-nav{border-top:1px solid #ffffff18;border-bottom:0;height:calc(68px + env(safe-area-inset-bottom,0px));background:#0b0b0d}.vero-nav a[data-tab]{font-size:11px;gap:5px}.vero-nav a[data-tab] svg{width:23px;height:23px}.vero-nav a[aria-current] svg{color:var(--lime)}.vero-panel{padding:calc(18px + env(safe-area-inset-top,0px)) 18px 22px}.vero-page-header{gap:14px;margin-bottom:17px}.vero-live-card{padding:15px 14px 18px}.vero-live-visual{min-height:130px}.vero-live-orbit{width:124px;height:124px}.vero-orbit-inner{width:100px;height:100px}.vero-live-symbol{width:76px;height:76px}.vero-chat{padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px}}
+@media(max-width:360px){.vero-panel{padding-left:12px;padding-right:12px}.vero-quick-links a{gap:5px;padding:8px}.vero-nav a[data-tab]{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.vero-shell *{scroll-behavior:auto!important;transition:none!important;animation-duration:0.01ms!important}}
+/* Video overlay is positioned against the full app screen, never the Live card. */
+.vero-live-card{position:static;overflow:visible}
+
+
+/* Contextual discovery filters and independent chat inbox. */
+.vero-deck-filter{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:5%;z-index:5}
+.vero-deck-filter .vero-icon-button{background:#18151ee8;border:1px solid #ffffff35}
+.vero-vertical-deck .vero-discover-tools{right:calc(5% + 52px)}
+.vero-filter-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,556px);max-width:100%;max-height:min(86dvh,780px);padding:0;border:1px solid #ffffff25;border-bottom:0;border-radius:26px 26px 0 0;background:#141416;color:white;color-scheme:dark;overflow:hidden;font:16px/1.4 VeroDM,sans-serif;--lime:#d2ff54;--surface:#19191b}
+.vero-filter-sheet::backdrop{background:#0009}
+.vero-filter-sheet-inner{max-height:min(86dvh,780px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.vero-filter-sheet-inner header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vero-filter-sheet-inner h2{font-size:23px;font-weight:700}
+.vero-filter-sheet .vero-filter-note{color:#babac4;font-size:13px;line-height:1.55}
+.vero-filter-sheet .vero-filter-group{background:var(--surface)}
+.vero-filter-sheet .vero-filter-apply:disabled{opacity:.55}
+.vero-filter-sheet[open]{animation:vero-sheet-in 180ms ease-out}
+@keyframes vero-sheet-in{from{transform:translateY(25px);opacity:.5}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.vero-filter-sheet[open]{animation:none}}
+@media(min-width:701px){.vero-nav{gap:26px}.vero-nav [data-tab=Perfil]{position:static}.vero-nav [data-tab=Perfil] span{position:static;clip-path:none}}
+@media(min-width:701px) and (max-width:980px){.vero-nav{padding-left:120px;gap:12px}.vero-nav a[data-tab]{font-size:13px;gap:5px}}

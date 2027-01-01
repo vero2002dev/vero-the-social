@@ -60,7 +60,7 @@ INSERT INTO intents (key, title, description, icon) VALUES
   ),
   (
     'triad',
-    'Three's Company',
+    'Three''s Company',
     'Open to group dynamics',
     'users'
   ),

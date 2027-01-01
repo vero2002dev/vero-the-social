@@ -6,25 +6,25 @@ import { useState } from "react";
 
 export default function TermsPage() {
     const [loading, setLoading] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
     const router = useRouter();
     const supabase = createClient();
 
     const handleAccept = async () => {
         setLoading(true);
 
-        // Call the RPC function we defined in migration, 
-        // OR update directly if RLS allows. 
-        // Trying direct update first assuming user can update own profile.
-        // Bypass strict type check for now to fix build
-        // @ts-ignore
-        const { error } = await supabase
-            .from('profiles')
-            .update({ terms_accepted_at: new Date().toISOString() })
-            .eq('id', (await supabase.auth.getUser()).data.user?.id!);
+        setErrorMessage('');
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+            router.replace('/auth/login');
+            return;
+        }
 
+        const { error } = await supabase.from('profiles')
+            .update({ terms_accepted_at: new Date().toISOString() })
+            .eq('id', user.id).select('id').single();
         if (error) {
-            console.error("Error accepting terms:", error);
-            // Fallback or retry
+            setErrorMessage('Não foi possível guardar a aceitação. Tenta novamente.');
             setLoading(false);
             return;
         }
@@ -56,6 +56,7 @@ export default function TermsPage() {
                     <p className="italic opacity-50">[Texto completo dos termos seria inserido aqui...]</p>
                 </div>
 
+                {errorMessage && <p role="alert">{errorMessage}</p>}
                 <div className="flex flex-col gap-4">
                     <button
                         onClick={handleAccept}
@@ -66,7 +67,10 @@ export default function TermsPage() {
                     </button>
 
                     <button
-                        onClick={() => router.push('/auth/login')} // Or logout
+                        onClick={async () => {
+                            await supabase.auth.signOut();
+                            router.replace('/auth/login');
+                        }}
                         className="text-sm text-gray-400 hover:text-gray-200 transition-colors"
                     >
                         Cancelar e Sair

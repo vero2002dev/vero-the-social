@@ -27,7 +27,7 @@ export default function LikesPage() {
                 return;
             }
 
-            const actorIds = interactions.map(i => i.actor_id);
+            const actorIds = interactions.map(i => i.actor_id).filter(id => id !== null);
 
             // 2. Fetch profiles of these actors
             const { data: profiles } = await supabase

@@ -1,0 +1,172 @@
+Idioma|Language|Idioma
+Lisboa|Lisbon|Lisboa
+São Paulo|São Paulo|São Paulo
+Tóquio|Tokyo|Tokio
+Cidade do México|Mexico City|Ciudad de México
+Londres|London|Londres
+Nova Iorque|New York|Nueva York
+Praia|Beach|Playa
+'Praia',2|'Praia',2|'Praia',2
+Foto|Photo|Foto
+Cinema|Movies|Cine
+Massas|Pasta|Pasta
+Patins|Skating|Patines
+Livros|Books|Libros
+Arte|Art|Arte
+Trilhos|Hiking|Senderismo
+Cozinha|Cooking|Cocina
+Fotografia|Photography|Fotografía
+Bicicleta|Cycling|Bici
+Dança|Dance|Baile
+Guitarra|Guitar|Guitarra
+Café|Coffee|Café
+Se me levas a dançar, já começámos bem.|Take me dancing and we’re off to a good start.|Si me llevas a bailar, empezamos bien.
+Qual é a música que te faz sair da mesa para dançar?|Which song gets you on the dance floor?|¿Qué canción te hace salir a bailar?
+A colecionar cafés e discos.|Collecting coffee spots and records.|Colecciono cafeterías y discos.
+Qual foi o último disco que compraste?|What was the last record you bought?|¿Cuál fue el último disco que compraste?
+Uma pizza, um filme ruim e alguém que ria comigo.|Pizza, a bad movie and someone to laugh with.|Pizza, una peli mala y alguien con quien reír.
+Qual é aquele filme que sabes de cor?|Which movie do you know by heart?|¿Qué peli te sabes de memoria?
+Perco a noção do tempo nas livrarias.|I lose track of time in bookstores.|Pierdo la noción del tiempo en las librerías.
+O que estás a ler?|What are you reading?|¿Qué lees ahora?
+Domingos de galeria e noites de house.|Sunday galleries and house music nights.|Domingos de galerías y noches de house.
+Que exposição gostavas de ver?|Which exhibition would you visit?|¿Qué exposición te gustaría ver?
+Nasci na ilha e gosto de me perder na cidade.|Island born, I love getting lost in the city.|Nací en una isla y me encanta perderme en la ciudad.
+Para onde me levavas num domingo sem planos?|Where would you take me on a free Sunday?|¿Adónde me llevarías un domingo sin planes?
+Eu faço o jantar. A playlist fica contigo.|I’ll cook. You pick the playlist.|Yo cocino. Tú eliges la música.
+Que prato te lembra a tua infância?|What dish reminds you of childhood?|¿Qué plato te recuerda a tu infancia?
+A produzir o meu primeiro EP.|Producing my first EP.|Produciendo mi primer EP.
+Que som te faz viajar?|What sound takes you away?|¿Qué sonido te hace viajar?
+Dias de sol, noites de disco.|Sunny days, disco nights.|Días de sol, noches de disco.
+O que fazes antes do café?|What do you do before coffee?|¿Qué haces antes del café?
+A descobrir a cidade a pé.|Exploring the city on foot.|Descubriendo la ciudad a pie.
+Em que cidade viverias um ano?|Where would you live for a year?|¿En qué ciudad vivirías un año?
+Tenho sempre um cantinho novo de Lisboa para mostrar.|I always have a new spot in Lisbon to show you.|Siempre tengo un rincón nuevo de Lisboa para enseñarte.
+Qual é a tua esplanada favorita?|What’s your favorite outdoor café?|¿Cuál es tu terraza favorita?
+O mar é o meu sítio favorito. E o teu?|The ocean is my happy place. What’s yours?|El mar es mi lugar favorito. ¿Y el tuyo?
+Pôr do sol na praia ou festa até de manhã?|Sunset on the beach or dancing until dawn?|¿Atardecer en la playa o fiesta hasta el amanecer?
+Sempre a um concerto de distância.|Always one concert away.|Siempre a un concierto de distancia.
+Qual foi o melhor concerto da tua vida?|Best concert of your life?|¿El mejor concierto de tu vida?
+Como seria o teu primeiro date perfeito?|What’s your perfect first date?|¿Cómo sería tu primera cita ideal?
+Que música tens em repeat?|Which song is on repeat?|¿Qué canción tienes en bucle?
+És mais de planear ou improvisar?|Plan ahead or improvise?|¿Planear o improvisar?
+Um talento que ninguém adivinharia?|Any unexpected talents?|¿Un talento inesperado?
+Só há um perfil com estes filtros.|Only one profile matches these filters.|Solo hay un perfil con estos filtros.
+Like privado. Só aparece se for mútuo.|Private like. Only mutual likes are revealed.|Like privado. Solo se muestra si es mutuo.
+Denúncia simulada. Perfil bloqueado.|Simulated report. Profile blocked.|Denuncia simulada. Perfil bloqueado.
+Perfil bloqueado nesta demo.|Profile blocked in this demo.|Perfil bloqueado en esta demo.
+Não foi possível guardar a demo neste navegador.|Could not save this demo in this browser.|No se pudo guardar la demo en este navegador.
+Verificação simulada|Simulated verification|Verificación simulada
+Ajustar filtros|Edit filters|Ajustar filtros
+Filtros gratuitos|Free filters|Filtros gratis
+Filtros|Filters|Filtros
+Perfil|Profile|Perfil
+perfil de demonstração|demo profile|perfil de demostración
+Bloquear ou denunciar|Block or report|Bloquear o denunciar
+>Tu {|>You {|>Tú {
+Continuar no Live|Stay on Live|Seguir en Live
+Continuar|Resume|Continuar
+Pausa|Pause|Pausa
+Queres voltar a falar?|Want to talk again?|¿Queréis volver a hablar?
+Agora não|Not now|Ahora no
+Sim ♥|Yes ♥|Sí ♥
+Quebra-gelo|Icebreaker|Rompehielos
+Outra pergunta|New prompt|Otra pregunta
+Fechar pergunta|Hide prompt|Cerrar pregunta
+Gostei|Liked|Me gusta
+Pergunta|Prompt|Pregunta
+Passar|Skip|Pasar
+Microfone simulado|Simulated microphone|Micrófono simulado
+Microfone desligado na demo|Demo mic muted|Micrófono desactivado
+Microfone ligado na demo|Demo mic on|Micrófono activado
+Câmara simulada|Simulated camera|Cámara simulada
+Terminar chamada|End call|Finalizar llamada
+Anterior|Previous|Anterior
+Seguinte|Next|Siguiente
+O meu perfil|My profile|Mi perfil
+Perfil fictício|Fictional profile|Perfil ficticio
+Testar vídeo de apresentação|Preview your intro video|Probar vídeo de presentación
+Grátis|Free|Gratis
+' de '|' of '|' de '
+saltos hoje|skips today|saltos hoy
+Verificação 18+|18+ verification|Verificación 18+
+Pendente|Pending|Pendiente
+Simulada|Simulated|Simulada
+Perfis bloqueados|Blocked profiles|Perfiles bloqueados
+Como funciona|How it works|Cómo funciona
+Reiniciar a demo|Reset demo|Reiniciar demo
+Primeiro, a verificação|Verification first|Primero, la verificación
+Apenas adultos verificados podem participar.|Only verified adults can participate.|Solo pueden participar adultos verificados.
+Simular verificação|Simulate verification|Simular verificación
+Chamada terminada|Call ended|Llamada finalizada
+Simulação concluída.|Simulation complete.|Simulación terminada.
+Voltar ao Live|Back to Live|Volver a Live
+Sem perfis por aqui|No profiles here|No hay perfiles
+Nenhum perfil de demonstração corresponde aos teus filtros.|No demo profiles match your filters.|Ningún perfil de prueba coincide con tus filtros.
+Gerir bloqueios|Manage blocks|Gestionar bloqueos
+Voltar ao Discover|Back to Discover|Volver a Discover
+Voltar|Back|Volver
+Segurança|Safety|Seguridad
+Chat simulado. Usa apenas dados fictícios. As mensagens ficam neste navegador.|Simulated chat. Use fictional information only. Messages stay in this browser.|Chat simulado. Usa solo datos ficticios. Los mensajes se quedan en este navegador.
+Mensagem|Message|Mensaje
+Escreve uma mensagem…|Write a message…|Escribe un mensaje…
+Enviar|Send|Enviar
+Conversas simuladas neste dispositivo|Simulated chats on this device|Chats simulados en este dispositivo
+Quando há like dos dois lados, a conversa fica aqui.|Like each other to start a chat here.|Si os gustáis, el chat aparece aquí.
+Ir para o Live|Go Live|Ir a Live
+Demo interativa|Interactive demo|Demo interactiva
+Atalhos|Shortcuts|Atajos
+Fechar|Close|Cerrar
+Apresentação|Intro video|Presentación
+Escolhe um vídeo de até 30 segundos. Só tu o vês e fica neste dispositivo até fechares a página.|Choose a video up to 30 seconds long. Only you can see it until you close this page.|Elige un vídeo de hasta 30 segundos. Solo tú puedes verlo hasta que cierres la página.
+Formato indisponível. Tenta outro vídeo.|Unsupported format. Try another video.|Formato no compatible. Prueba otro vídeo.
+O limite é de 30 segundos.|The limit is 30 seconds.|El límite es de 30 segundos.
+Escolher vídeo|Choose video|Elegir vídeo
+Remover vídeo|Remove video|Quitar vídeo
+Like mútuo|Mutual like|Like mutuo
+É match!|It’s a match!|¡Hay match!
+Tu e {name} deram like. Já podem conversar.|You and {name} liked each other. Start chatting!|Tú y {name} os gustáis. ¡Ya podéis hablar!
+Abrir chat|Open chat|Abrir chat
+Match simulado|Simulated match|Match simulado
+Bloquear remove o match e o chat neste navegador.|Blocking removes the match and chat from this browser.|Bloquear elimina el match y el chat del navegador.
+Bloquear |Block |Bloquear 
+Denunciar e bloquear|Report and block|Denunciar y bloquear
+O que aconteceu?|What happened?|¿Qué ha pasado?
+Denúncia de teste local. O perfil será bloqueado.|Local test report. The profile will be blocked.|Denuncia local de prueba. Se bloqueará el perfil.
+Suspeita de menor de idade|Possibly underage|Posible menor de edad
+Nudez ou conteúdo sexual|Nudity or sexual content|Desnudez o contenido sexual
+Abuso ou assédio|Abuse or harassment|Abuso o acoso
+Identidade falsa ou spam|Fake identity or spam|Identidad falsa o spam
+Não há perfis bloqueados.|No blocked profiles.|No hay perfiles bloqueados.
+Desbloquear|Unblock|Desbloquear
+Perfil fictício com verificação simulada.|Fictional profile with simulated verification.|Perfil ficticio con verificación simulada.
+Teste de acesso antes e depois de confirmar idade e identidade. Sem documentos nem dados biométricos.|Test access before and after simulated identity and age checks. No documents or biometrics collected.|Prueba el acceso antes y después de simular la verificación de identidad y edad. Sin documentos ni biometría.
+Simular aprovação|Simulate approval|Simular aprobación
+Testar acesso por verificar|Try unverified access|Probar acceso sin verificar
+Recomeçar a demo?|Reset demo?|¿Reiniciar demo?
+Apaga os matches, mensagens, filtros, bloqueios e saltos de teste deste navegador.|Clears demo matches, messages, filters, blocks and skips from this browser.|Borra los matches, mensajes, filtros, bloqueos y saltos de prueba de este navegador.
+Reiniciar|Reset|Reiniciar
+Mais saltos no Live|More Live skips|Más saltos en Live
+{count} de {cap} saltos usados. São 20 por dia no plano grátis e 150 no Premium de teste. Os filtros são sempre grátis. O contador reinicia à meia-noite de Lisboa.|{count} of {cap} skips used. Get 20 daily for free or 150 with test Premium. Filters are free. Resets at midnight in Lisbon.|{count} de {cap} saltos usados. 20 al día gratis o 150 con Premium de prueba. Filtros gratis. Se reinicia a medianoche en Lisboa.
+Voltar ao plano grátis|Return to free plan|Volver al plan gratis
+Simular Premium|Simulate Premium|Simular Premium
+Simulação sem pagamentos nem subscrições.|Simulation without payments or subscriptions.|Simulación sin pagos ni suscripciones.
+Perfis fictícios, fotografias geradas por IA e verificação simulada. Os vídeos de teste ficam no dispositivo. As mensagens de teste ficam neste navegador.|Fictional profiles, AI images and simulated verification. Test videos stay on your device. Test messages stay in this browser.|Perfiles ficticios, fotos de IA y verificación simulada. Los vídeos se quedan en tu dispositivo y los mensajes en este navegador.
+Desliza para cima para passar. Dá dois toques para um like privado. Experimenta com a Maya para abrir o chat.|Swipe up to skip. Double tap for a private like. Try it with Maya to open the chat.|Desliza hacia arriba para pasar. Toca dos veces para un like privado. Prueba con Maya para abrir el chat.
+No Discover, cada apresentação dura 15 segundos e usa foto e texto. Desliza para baixo para voltar.|In Discover, photo stories last 15 seconds. Swipe down to go back.|En Discover, las historias con fotos duran 15 segundos. Desliza hacia abajo para volver.
+Atalhos no computador · ↓ Passar · ↑ Voltar no Discover · L Like|Keyboard · ↓ Skip · ↑ Back in Discover · L Like|Teclado · ↓ Pasar · ↑ Volver en Discover · L Like
+Quero conhecer|Show me|Quiero conocer
+Todos|Everyone|Todos
+Mulheres|Women|Mujeres
+Homens|Men|Hombres
+Idade mínima|Minimum age|Edad mínima
+Idade máxima|Maximum age|Edad máxima
+Idade|Age|Edad
+ anos| years| años
+Localização|Location|Ubicación
+Países|Countries|Países
+Limpar|Clear|Limpiar
+Pesquisar país ou território|Find country or territory|Buscar país o territorio
+Todos os países e territórios|All countries and territories|Todos los países y territorios
+Cidade do perfil de teste|Test profile city|Ciudad del perfil de prueba
+Repor|Reset|Restablecer
+Aplicar filtros|Apply filters|Aplicar filtros

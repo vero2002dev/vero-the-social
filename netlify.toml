@@ -1,0 +1,11 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Production's existing UI configuration is intentionally left unchanged.
+[context.deploy-preview]
+  command = "npm run build:staging"
+
+[context.branch-deploy]
+  command = "npm run build:staging"
+
+[context.integrate-live-video]
+  command = "npm run build:staging"

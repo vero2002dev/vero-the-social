@@ -1,5 +1,7 @@
 'use client';
 
+import LanguagePicker from '@/components/LanguagePicker';
+import ProfileVideo from "@/components/ProfileVideo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -99,6 +101,7 @@ export default function ProfilePage() {
                 <AvatarUpload
                     uid={profile?.id}
                     url={profile?.avatar_url}
+                    locked={profile.avatar_locked === true}
                     onUpload={updateProfileAvatar}
                     size={130}
                 />
@@ -138,7 +141,10 @@ export default function ProfilePage() {
                     </div>
                 </div>
 
-                {profile?.id && <GalleryUpload uid={profile.id} />}
+                <LanguagePicker/>
+                <Link className="vero-link" href="/app/premium">VERO Premium</Link>
+                {profile?.id && <ProfileVideo uid={profile.id} edit />}
+      {profile?.id && <GalleryUpload uid={profile.id} />}
 
                 <div className="mt-8 w-full">
                     <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Settings</h3>
@@ -154,7 +160,7 @@ export default function ProfilePage() {
                             <span className="material-symbols-outlined text-gray-500">chevron_right</span>
                         </Link>
 
-                        <Link href="/app/profile/discovery" className="flex items-center justify-between w-full p-4 bg-white dark:bg-white/5 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/10 transition-colors">
+                        <Link href="/app/filters" className="flex items-center justify-between w-full p-4 bg-white dark:bg-white/5 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/10 transition-colors">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-purple-500/10 rounded-lg text-purple-500">
                                     <span className="material-symbols-outlined">auto_awesome</span>
@@ -209,3 +215,4 @@ export default function ProfilePage() {
         </div>
     );
 }
+

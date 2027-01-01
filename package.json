@@ -8,21 +8,31 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "supabase:generate-types": "supabase gen types typescript --local > src/types/database.types.ts"
+    "supabase:generate-types": "supabase gen types typescript --local > src/types/database.types.ts",
+    "test:verification": "node supabase/tests/identity-verification.mjs",
+    "test:verification:connected": "node supabase/tests/connected-verification.mjs",
+    "test:regression": "npm run test:verification && npm run test:verification:connected && npm run test:turn && npm run test:staging && npm run test:email && npm run test:filters && npm run type-check",
+    "test:turn": "node --test tests/turn.test.mjs",
+    "build:staging": "node scripts/build-staging.mjs",
+    "test:staging": "node --test tests/staging-env.test.mjs",
+    "test:email": "node --test tests/email-link.test.mjs",
+    "test:filters": "node --test tests/context-filters.test.mjs"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.5.2",
-    "@supabase/supabase-js": "^2.45.6",
+    "@supabase/ssr": "0.8.0",
+    "@supabase/supabase-js": "2.90.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.451.0",
     "next": "15.5.12",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sharp": "0.34.5",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.2",
@@ -43,7 +53,7 @@
     "@next/swc-win32-arm64-msvc": "15.5.12"
   },
   "engines": {
-    "node": ">=18.18.0",
+    "node": ">=20.0.0",
     "npm": ">=9.0.0"
   }
 }

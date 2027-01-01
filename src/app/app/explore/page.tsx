@@ -1,23 +1,21 @@
 'use client';
 
+import { Heart, SkipForward, Zap, Bell, CircleUserRound } from "lucide-react";
+import DiscoverMedia from "@/components/DiscoverMedia";
 import { createClient } from "@/lib/supabase/client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-// Mock fallbacks for visuals until DB is populated
-const MOCK_PROFILE = {
-    id: 'mock',
-    display_name: 'Novo Usuário',
-    bio: 'Carregando...',
-    avatar_url: null
-};
-
 export default function ExplorePage() {
+    const verticalStart = useRef<number|null>(null);
     const [profiles, setProfiles] = useState<any[]>([]);
-    const [matchModal, setMatchModal] = useState<any>(null); // { profile: ... }
+    const [matchModal, setMatchModal] = useState<any>(null);
+    const [myAvatar, setMyAvatar] = useState<string|null>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
-    const [swipeDirection, setSwipeDirection] = useState<'left' | 'right' | null>(null);
+    const [swiping, setSwiping] = useState(false);
+    const [errorText, setErrorText] = useState('');
+    const submitting = useRef(false);
 
     const supabase = createClient();
 
@@ -26,7 +24,10 @@ export default function ExplorePage() {
         const fetchCandidates = async () => {
             setLoading(true);
             const { data: { user } } = await supabase.auth.getUser();
-            if (!user) return;
+            if (!user) { setErrorText('Inicia sessão para continuar.'); setLoading(false); return; }
+
+            const { data: own } = await supabase.from("profiles").select("avatar_url").eq("id", user.id).maybeSingle();
+            setMyAvatar(own?.avatar_url ?? null);
 
             // Use server-side filtering for scalability
             const { data, error } = await supabase
@@ -35,7 +36,7 @@ export default function ExplorePage() {
             if (data) {
                 setProfiles(data);
             } else {
-                console.error("Error fetching profiles:", error);
+                setErrorText("Não foi possível carregar os perfis.");
             }
             setLoading(false);
         };
@@ -44,53 +45,42 @@ export default function ExplorePage() {
     }, [supabase]);
 
     const handleSwipe = async (direction: 'left' | 'right' | 'superlike') => {
-        if (profiles.length === 0 || currentIndex >= profiles.length) return;
-
+        if (submitting.current || currentIndex >= profiles.length) return;
         const target = profiles[currentIndex];
-        let action = 'pass';
-        if (direction === 'right') action = 'like';
-        if (direction === 'superlike') action = 'superlike';
-
-        setSwipeDirection(direction as any);
-
-        // OPTIMISTIC UPDATE:
-        // 1. Move to next card immediately (for UX speed)
-        // 2. Process database in background
-        const currentSwipeIndex = currentIndex;
-        setCurrentIndex(prev => prev + 1);
-        setSwipeDirection(null);
-
-        // Background Processing
-        setTimeout(async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-
-            if (user) {
-                // Call server-side match logic
-                const { data, error } = await supabase.rpc('handle_new_swipe', {
-                    target_id: target.id,
-                    interaction_type: action
-                });
-
-                // Check for MATCH!
-                if (data && data.is_match) {
-                    setMatchModal(target);
-                }
+        const action = direction === 'right' ? 'like' : direction === 'superlike' ? 'superlike' : 'pass';
+        submitting.current = true;
+        setSwiping(true);
+        setErrorText('');
+        try {
+            const { data, error } = await supabase.rpc('handle_new_swipe', {
+                target_id: target.id,
+                interaction_type: action
+            });
+            if (error || !data) throw Error();
+            if (data.is_match && data.connection_id) {
+                setMatchModal({ profile: target, room: data.connection_id });
             }
-        }, 300); // Small delay to sync with animation if needed
+            setCurrentIndex(prev => prev + 1);
+        } catch {
+            setErrorText('Não foi possível guardar a ação. Tenta novamente.');
+        } finally {
+            submitting.current = false;
+            setSwiping(false);
+        }
     };
 
     // Current card to display
     const currentProfile = profiles[currentIndex];
 
     // Fallback if no more profiles
-    if (!loading && (!currentProfile)) {
+    if (!loading && (!currentProfile) && !matchModal) {
         return (
             <div className="flex h-full flex-col items-center justify-center bg-background-light dark:bg-black text-center px-6">
                 <div className="w-20 h-20 bg-surface-accent/20 rounded-full flex items-center justify-center mb-6 animate-pulse">
                     <span className="material-symbols-outlined text-primary text-4xl">radar</span>
                 </div>
-                <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">Não há mais ninguém por perto.</h2>
-                <p className="text-gray-500 mb-8">Volte mais tarde para ver novas pessoas.</p>
+                <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">{errorText || "Não há mais perfis disponíveis."}</h2>
+                <p className="text-gray-500 mb-8">Ajusta os filtros ou volta mais tarde.</p>
                 <button
                     onClick={() => window.location.reload()}
                     className="px-6 py-3 rounded-full bg-surface-accent/10 text-primary font-bold hover:bg-surface-accent/20 transition-colors"
@@ -115,14 +105,12 @@ export default function ExplorePage() {
             {matchModal && (
                 <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 backdrop-blur-xl animate-in fade-in duration-500">
                     <h2 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-green-400 mb-8 tracking-tighter animate-bounce">
-                        IT'S A MATCH!
+                        É match!
                     </h2>
 
                     <div className="flex items-center justify-center gap-4 mb-12">
-                        {/* My Avatar (Placeholder current user) */}
-                        <div className="w-24 h-24 rounded-full border-4 border-white/20 overflow-hidden relative">
-                            <div className="absolute inset-0 bg-gray-800 animate-pulse"></div>
-                            {/* In real app, fetch my avatar here too */}
+                        <div className="w-24 h-24 rounded-full border-4 border-white/20 overflow-hidden grid place-items-center">
+                            {myAvatar ? <img src={myAvatar} alt="" className="w-full h-full object-cover"/> : <CircleUserRound size={52}/>}
                         </div>
 
                         <div className="flex items-center justify-center text-primary text-3xl font-bold">
@@ -130,133 +118,48 @@ export default function ExplorePage() {
                         </div>
 
                         <div className="w-24 h-24 rounded-full border-4 border-primary overflow-hidden shadow-[0_0_30px_rgba(84,155,140,0.6)]">
-                            <img src={matchModal.avatar_url} className="w-full h-full object-cover" />
+                            {matchModal.profile.avatar_url ? <img src={matchModal.profile.avatar_url} alt="" className="w-full h-full object-cover"/> : <CircleUserRound size={52}/>}
                         </div>
                     </div>
 
                     <p className="text-white text-lg mb-8 text-center max-w-xs font-medium">
-                        You and <span className="text-primary font-bold">{matchModal.display_name}</span> liked each other.
+                        Tu e <span className="text-primary font-bold">{matchModal.profile.display_name || matchModal.profile.couple_name}</span> gostaram um do outro.
                     </p>
 
-                    <button
-                        onClick={() => {
-                            setMatchModal(null);
-                            // In future: Redirect to chat
-                        }}
-                        className="w-64 py-4 rounded-full bg-primary text-background-dark font-bold text-lg hover:bg-green-500 transition-all active:scale-95 shadow-xl shadow-primary/20"
+                    <Link href={'/app/chats/' + matchModal.room}
+                        className="w-64 py-4 rounded-full bg-primary text-background-dark font-bold text-lg text-center"
                     >
-                        SEND MESSAGE
-                    </button>
+                        Abrir conversa
+                    </Link>
 
                     <button
                         onClick={() => setMatchModal(null)}
                         className="mt-6 text-gray-500 font-medium hover:text-white uppercase tracking-widest text-xs"
                     >
-                        Keep Swiping
+                        Continuar no Discover
                     </button>
 
                 </div>
             )}
 
             {/* Header */}
-            <header className="flex items-center justify-between px-4 pt-12 pb-4 z-20">
-                <button className="flex size-10 items-center justify-center rounded-full bg-surface-accent/50 backdrop-blur-sm text-white hover:bg-surface-accent transition-colors">
-                    <span className="material-symbols-outlined text-xl">tune</span>
-                </button>
-                <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
-                    <h1 className="text-lg font-bold tracking-wide text-white">VERO</h1>
+            {currentProfile && <article className="vero-card vero-vertical-deck"
+                onTouchStart={e=>{verticalStart.current=(e.target as HTMLElement).closest('button,a,input')?null:e.touches[0].clientY;}}
+                onTouchEnd={e=>{if(verticalStart.current===null)return;const dy=e.changedTouches[0].clientY-verticalStart.current;verticalStart.current=null;if(dy < -55)void handleSwipe('left');}}
+                onTouchCancel={()=>{verticalStart.current=null;}}>
+                <DiscoverMedia key={currentProfile.id} uid={currentProfile.id} avatar={currentProfile.avatar_url}/>
+                <Link className="absolute right-5 top-20" href="/app/notifications" aria-label="Notificações"><Bell/></Link>
+                <div className="vero-card-copy">
+                    <h1>{currentProfile.couple_name || currentProfile.display_name}</h1>
+                    <p>{currentProfile.bio}</p>
                 </div>
-                <Link href="/app/notifications">
-                    <button className="relative flex size-10 items-center justify-center rounded-full bg-surface-accent/50 backdrop-blur-sm text-white hover:bg-surface-accent transition-colors">
-                        <span className="material-symbols-outlined text-xl">notifications</span>
-                        {/* Dot for unread? We'd need to fetch count, skip for now */}
-                    </button>
-                </Link>
-            </header>
-
-            {/* Main Content (Swipe Card) */}
-            <main className="flex-1 relative flex flex-col justify-center px-4 pb-24 pt-2 w-full overflow-hidden">
-                <div
-                    className={`relative w-full h-full flex flex-col rounded-xl overflow-hidden shadow-2xl bg-surface-dark group transition-transform duration-300 ease-out ${swipeDirection === 'left' ? '-translate-x-[150%] rotate-[-10deg]' : swipeDirection === 'right' ? 'translate-x-[150%] rotate-[10deg]' : ''}`}
-                >
-
-                    {/* Background Image */}
-                    <div className="absolute inset-0 w-full h-full bg-gray-800">
-                        {currentProfile.avatar_url ? (
-                            <div
-                                className="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                                style={{ backgroundImage: `url('${currentProfile.avatar_url}')` }}
-                            ></div>
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-neutral-800">
-                                <span className="material-symbols-outlined text-white/20 text-6xl">person</span>
-                            </div>
-                        )}
-
-                        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/90"></div>
-                        <div className="absolute inset-0 bg-gradient-to-t from-background-dark/95 via-background-dark/40 to-transparent opacity-80"></div>
-                    </div>
-
-                    {/* Card Content Overlay */}
-                    <div className="relative z-10 flex h-full flex-col justify-end p-6 select-none">
-
-                        {/* Tags (Optional - hardcoded style for now) */}
-                        <div className="flex flex-wrap gap-2 mb-3">
-                            {currentProfile.profile_type === 'couple' && (
-                                <div className="flex items-center gap-1.5 rounded-full bg-primary/20 border border-primary/30 px-3 py-1.5 backdrop-blur-md">
-                                    <span className="material-symbols-outlined text-primary text-[16px]">group</span>
-                                    <span className="text-xs font-bold text-primary uppercase tracking-wider">Couple</span>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Profile Info */}
-                        <div className="mb-4">
-                            <div className="flex items-end gap-2 mb-1">
-                                <h2 className="text-3xl font-bold text-white leading-tight">
-                                    {currentProfile.profile_type === 'couple' ? currentProfile.couple_name : currentProfile.display_name}
-                                    {/* Age could be calculated from birthdate if added later */}
-                                </h2>
-                                {currentProfile.verification_status === 'verified' && (
-                                    <span className="material-symbols-outlined text-primary mb-1.5" style={{ fontVariationSettings: "'FILL' 1" }} title="Verified">verified</span>
-                                )}
-                            </div>
-
-                            <p className="text-gray-200 text-base font-medium leading-relaxed line-clamp-3">
-                                {currentProfile.bio || "Sem biografia."}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="absolute bottom-6 left-0 right-0 px-6 flex items-center justify-center gap-6 z-30">
-                    <button
-                        onClick={() => handleSwipe('left')}
-                        className="flex size-16 items-center justify-center rounded-full bg-surface-accent/80 border border-white/10 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 hover:bg-surface-accent hover:text-red-400"
-                    >
-                        <span className="material-symbols-outlined text-3xl">close</span>
-                        <span className="sr-only">Passar</span>
-                    </button>
-
-                    <button
-                        onClick={() => handleSwipe('superlike')}
-                        className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-white shadow-[0_0_20px_rgba(84,155,140,0.4)] transition-transform active:scale-95 hover:bg-[#468275]"
-                    >
-                        {swipeDirection === 'right' ? (
-                            <span className="material-symbols-outlined text-3xl animate-bounce">favorite</span>
-                        ) : (
-                            <span className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>bolt</span>
-                        )}
-                        <span className="text-lg font-bold tracking-wide">CONECTAR</span>
-                    </button>
-
-                    <button className="flex size-12 items-center justify-center rounded-full bg-surface-accent/40 border border-white/5 text-gray-300 backdrop-blur-md transition-transform active:scale-95 hover:text-primary">
-                        <span className="material-symbols-outlined text-2xl">bookmark</span>
-                    </button>
-                </div>
-            </main>
+                {errorText && <p role="alert" className="absolute top-32 left-5 right-5 rounded-xl bg-black/80 p-3">{errorText}</p>}
+                <aside className="vero-card-actions">
+                    <button disabled={swiping} onClick={()=>handleSwipe('right')}><Heart fill="currentColor" className="like"/>Like</button>
+                    <button disabled={swiping} onClick={()=>handleSwipe('superlike')}><Zap/>Conectar</button>
+                    <button disabled={swiping} onClick={()=>handleSwipe('left')}><SkipForward className="skip"/>Passar</button>
+                </aside>
+            </article>}
         </>
     );
 }

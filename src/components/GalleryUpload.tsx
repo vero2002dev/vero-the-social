@@ -3,11 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 
-interface GalleryPhoto {
-    id: string;
-    url: string;
-    status: 'pending_review' | 'approved' | 'rejected';
-}
+import type { GalleryPhoto } from '@/types';
 
 interface GalleryUploadProps {
     uid: string;

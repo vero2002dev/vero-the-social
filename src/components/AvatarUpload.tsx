@@ -8,9 +8,10 @@ interface AvatarUploadProps {
     url: string | null;
     onUpload: (url: string) => void;
     size?: number;
+    locked?: boolean;
 }
 
-export default function AvatarUpload({ uid, url, onUpload, size = 150 }: AvatarUploadProps) {
+export default function AvatarUpload({ uid, url, onUpload, size = 150, locked = false }: AvatarUploadProps) {
     const [uploading, setUploading] = useState(false);
     const supabase = createClient();
 
@@ -79,23 +80,22 @@ export default function AvatarUpload({ uid, url, onUpload, size = 150 }: AvatarU
                     </div>
                 )}
 
-                {/* Upload Input overlay */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                    <div className="bg-black/50 p-2 rounded-full backdrop-blur-sm">
-                        <span className="material-symbols-outlined text-white">photo_camera</span>
-                    </div>
-                </div>
-
-                <input
-                    type="file"
-                    id="single"
-                    accept="image/*"
-                    onChange={uploadAvatar}
-                    disabled={uploading}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-30"
-                />
+                {!locked && (
+                    <>
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">
+                            <span className="material-symbols-outlined text-white">photo_camera</span>
+                        </div>
+                        <input
+                            type="file"
+                            aria-label="Carregar foto de perfil"
+                            accept="image/*"
+                            onChange={uploadAvatar}
+                            disabled={uploading}
+                            className="absolute inset-0 z-30 h-full w-full cursor-pointer opacity-0"
+                        />
+                    </>
+                )}
             </div>
-
         </div>
     );
 }

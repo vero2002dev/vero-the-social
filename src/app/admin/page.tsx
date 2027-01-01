@@ -1,67 +1,41 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import Link from 'next/link';
+import { Users, ShieldCheck, Flag, UserCheck, UserX, Heart, Crown, ClipboardCheck } from 'lucide-react';
+import { requireAdmin } from '@/lib/supabase/admin-user';
+import { createServiceClient } from '@/lib/supabase/server';
+import { usesConnectedSchema } from '@/lib/supabase/schema-mode';
 
-export default async function AdminPage() {
-    const cookieStore = cookies();
-
-    // We duplicate client init here to fetch stats server-side
-    // Ideally we'd extract this, but for speed:
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: {
-                getAll() { return cookieStore.getAll() },
-                setAll() { }
-            },
-        }
-    );
-
-    // Fetch Stats
-    // Note: count(*) is faster but slightly harder with Supabase JS sometimes without head:true
-    const { count: userCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
-    const { count: reportCount } = await supabase.from('reports').select('*', { count: 'exact', head: true }).is('resolved_at', null);
-    const { count: verifyCount } = await supabase.from('verification_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-
-    return (
-        <div className="p-8">
-            <h1 className="text-3xl font-bold mb-8">Dashboard Overview</h1>
-
-            <div className="grid grid-cols-3 gap-6 mb-12">
-                {/* Card 1 */}
-                <div className="bg-gray-900 border border-white/5 p-6 rounded-2xl">
-                    <h3 className="text-gray-400 text-sm font-bold uppercase tracking-wider mb-2">Total Users</h3>
-                    <div className="text-4xl font-bold text-white">{userCount || 0}</div>
-                </div>
-
-                {/* Card 2 */}
-                <div className="bg-gray-900 border border-white/5 p-6 rounded-2xl relative overflow-hidden group">
-                    <div className="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <span className="material-symbols-outlined text-6xl">flag</span>
-                    </div>
-                    <h3 className="text-gray-400 text-sm font-bold uppercase tracking-wider mb-2">Pending Reports</h3>
-                    <div className="text-4xl font-bold text-red-500">{reportCount || 0}</div>
-                    <a href="/admin/reports" className="text-xs text-gray-500 mt-2 block underline">View Details</a>
-                </div>
-
-                {/* Card 3 */}
-                <div className="bg-gray-900 border border-white/5 p-6 rounded-2xl relative overflow-hidden group">
-                    <div className="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <span className="material-symbols-outlined text-6xl">verified</span>
-                    </div>
-                    <h3 className="text-gray-400 text-sm font-bold uppercase tracking-wider mb-2">Verification Queue</h3>
-                    <div className="text-4xl font-bold text-amber-500">{verifyCount || 0}</div>
-                    <a href="/admin/verify" className="text-xs text-gray-500 mt-2 block underline">Review Requests</a>
-                </div>
-            </div>
-
-            <div className="p-6 bg-gray-900 border border-white/5 rounded-2xl">
-                <h3 className="text-lg font-bold mb-4">System Health</h3>
-                <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
-                    <span className="text-sm text-gray-300">All systems operational</span>
-                </div>
-            </div>
-        </div>
-    );
+export default async function AdminPage(){
+  const {db,user}=await requireAdmin();
+  const connected=usesConnectedSchema();
+  const legacy=async()=>{
+    const [profiles,verification,reports]=await Promise.all([
+      db.from('profiles').select('id',{count:'exact',head:true}),
+      db.from('verification_requests').select('id',{count:'exact',head:true}).eq('status','pending'),
+      db.from('reports').select('id',{count:'exact',head:true}).is('resolved_at',null)
+    ]);
+    if(profiles.error||verification.error||reports.error)return {data:null,error:true};
+    return {data:{profiles:profiles.count,verification_pending:verification.count,reports_pending:reports.count},error:false};
+  };
+  const result=connected?await createServiceClient().rpc('vero_admin_overview',{p_actor:user.id}):await legacy();
+  if(result.error||!result.data)return <section className="va-page"><h1>Visão geral</h1><p role="alert" className="va-alert">Não foi possível carregar os indicadores. Tenta novamente.</p></section>;
+  const stats=result.data as Record<string,number|null>;
+  const metrics=[
+    {label:'Perfis registados',key:'profiles',icon:Users},
+    {label:'Identidade aprovada',key:'verified',icon:UserCheck},
+    {label:'Verificações pendentes',key:'verification_pending',icon:ShieldCheck,href:'/admin/verify',attention:true},
+    {label:'Denúncias por rever',key:'reports_pending',icon:Flag,href:'/admin/reports',attention:true},
+    {label:'Denúncias revistas',key:'reports_reviewed',icon:ClipboardCheck,href:'/admin/reports?view=reviewed'},
+    {label:'Contas suspensas',key:'suspended',icon:UserX},
+    {label:'Matches ativos',key:'matches_active',icon:Heart},
+    {label:'Premium ativo',key:'premium_active',icon:Crown},
+  ].filter(m=>m.key in stats);
+  const number=new Intl.NumberFormat('pt-PT');
+  return <section className="va-page">
+    <header className="va-heading"><div><h1>Visão geral</h1><p>Indicadores atuais da VERO</p></div><a href="/admin" className="va-secondary">Atualizar</a></header>
+    <div className="va-metrics">{metrics.map(({label,key,icon:Icon,href,attention})=>{
+      const value=stats[key],content=<><div className="va-metric-label"><Icon size={20}/>{label}</div><strong className={attention&&value&&value>0?'va-attention':''}>{typeof value==='number'?number.format(value):'—'}</strong>{href&&<span className="va-metric-link">Consultar →</span>}</>;
+      return href?<Link key={key} href={href} className="va-metric">{content}</Link>:<article key={key} className="va-metric">{content}</article>;
+    })}</div>
+    <p className="va-note">Os números representam registos da base de dados, não utilizadores online nem receitas. A conta de teste do fundador não é contabilizada como identidade aprovada.</p>
+  </section>;
 }
